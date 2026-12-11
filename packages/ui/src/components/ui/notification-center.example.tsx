@@ -2,6 +2,7 @@
 // File: apps/production/src/components/NotificationCenter.tsx
 
 "use client";
+import { apiFetch } from "@repo/auth/api-fetch";
 import { useState, useEffect } from "react";
 import { NotificationBell, NotificationDropdown, type Notification } from "@repo/ui";
 
@@ -19,12 +20,12 @@ export function NotificationCenter({ userId }: { userId: string }) {
             setIsLoading(true);
             try {
                 // Fetch recent notifications
-                const res = await fetch(`http://localhost:4000/api/notifications/user/${userId}?limit=10`);
+                const res = await apiFetch(`/notifications/user/me?limit=10`);
                 const data = await res.json();
                 setNotifications(data);
 
                 // Fetch unread count
-                const countRes = await fetch(`http://localhost:4000/api/notifications/user/${userId}/count`);
+                const countRes = await apiFetch(`/notifications/user/me/count`);
                 const count = await countRes.json();
                 setUnreadCount(count);
             } catch (error) {
@@ -40,7 +41,7 @@ export function NotificationCenter({ userId }: { userId: string }) {
     // Mark as read handler
     const handleMarkAsRead = async (id: string) => {
         try {
-            await fetch(`http://localhost:4000/api/notifications/${id}/read?userId=${userId}`, {
+            await apiFetch(`/notifications/${id}/read`, {
                 method: "PATCH",
             });
 
@@ -57,7 +58,7 @@ export function NotificationCenter({ userId }: { userId: string }) {
     // Mark all as read handler
     const handleMarkAllAsRead = async () => {
         try {
-            await fetch(`http://localhost:4000/api/notifications/user/${userId}/mark-all-read`, {
+            await apiFetch(`/notifications/user/me/mark-all-read`, {
                 method: "PATCH",
             });
 

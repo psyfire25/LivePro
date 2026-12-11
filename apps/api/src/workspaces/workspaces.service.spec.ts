@@ -33,22 +33,28 @@ describe('WorkspacesService', () => {
     expect(service).toBeDefined();
   });
 
-  describe('list', () => {
-    it('should return workspaces', async () => {
+  describe('listForUser', () => {
+    it("should return the user's workspaces", async () => {
       const result = [{ id: '1', name: 'Test Workspace' }];
       jest.spyOn(prisma.workspace, 'findMany').mockResolvedValue(result as any);
 
-      expect(await service.list()).toBe(result);
+      expect(await service.listForUser('u1')).toBe(result);
     });
   });
 
   describe('create', () => {
     it('should create a workspace', async () => {
-      const dto = { name: 'New Workspace', slug: 'new-workspace' };
+      const dto = { name: 'New Workspace' };
       const result = { id: '1', ...dto };
       jest.spyOn(prisma.workspace, 'create').mockResolvedValue(result as any);
 
-      expect(await service.create(dto)).toBe(result);
+      expect(await service.create(dto, 'u1')).toBe(result);
+      expect(prisma.workspace.create).toHaveBeenCalledWith({
+        data: {
+          name: 'New Workspace',
+          members: { create: { userId: 'u1', role: 'DIRECTOR' } },
+        },
+      });
     });
   });
 });

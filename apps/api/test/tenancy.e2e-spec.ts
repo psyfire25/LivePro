@@ -1,0 +1,114 @@
+import { INestApplication } from '@nestjs/common';
+const request = require('supertest');
+import { as, createTestApp, uid } from './helpers';
+
+/** One user must never see or change another workspace's data. */
+describe('Tenant isolation (e2e)', () => {
+  let app: INestApplication;
+  let http: () => any;
+  const alice = uid('alice');
+  const mallory = uid('mallory');
+  const bob = uid('bob');
+  let aliceWs: string;
+  let eventId: string;
+
+  const event = {
+    name: 'Alice Fest',
+    type: 'FESTIVAL',
+    startAt: '2027-06-01T12:00:00.000Z',
+    endAt: '2027-06-01T23:00:00.000Z',
+  };
+
+  beforeAll(async () => {
+    ({ app } = await createTestApp());
+    http = () => request(app.getHttpServer());
+
+    const ws = await http()
+      .post('/workspaces')
+      .set(as(alice))
+      .send({ name: 'Alice Co' })
+      .expect(201);
+    aliceWs = ws.body.id;
+
+    const ev = await http()
+      .post('/events')
+      .set(as(alice))
+      .send({ ...event, workspaceId: aliceWs })
+      .expect(201);
+    eventId = ev.body.id;
+    expect(ev.body.workspaceId).toBe(aliceWs);
+  });
+  afterAll(() => app.close());
+
+  it('owner sees their event', async () => {
+    const res = await http().get('/events').set(as(alice)).expect(200);
+    expect(res.body.map((e: any) => e.id)).toContain(eventId);
+    await http().get(`/events/${eventId}`).set(as(alice)).expect(200);
+  });
+
+  it('outsider cannot list, read or write it', async () => {
+    const res = await http().get('/events').set(as(mallory)).expect(200);
+    expect(res.body.map((e: any) => e.id)).not.toContain(eventId);
+    await http().get(`/events/${eventId}`).set(as(mallory)).expect(404);
+    await http().get(`/events/${eventId}/tasks`).set(as(mallory)).expect(404);
+    await http()
+      .post(`/events/${eventId}/stages`)
+      .set(as(mallory))
+      .send({ name: 'Hijack' })
+      .expect(404);
+    await http()
+      .post('/events')
+      .set(as(mallory))
+      .send({ ...event, workspaceId: aliceWs })
+      .expect(404);
+  });
+
+  it('outsider cannot add themselves to the workspace', async () => {
+    await http()
+      .post(`/workspaces/${aliceWs}/members`)
+      .set(as(mallory))
+      .send({ userId: mallory, role: 'DIRECTOR' })
+      .expect(404);
+    const list = await http().get('/workspaces').set(as(mallory)).expect(200);
+    expect(list.body.map((w: any) => w.id)).not.toContain(aliceWs);
+  });
+
+  it('STAFF member can read but not create stages', async () => {
+    await http()
+      .post(`/workspaces/${aliceWs}/members`)
+      .set(as(alice))
+      .send({ userId: bob, role: 'STAFF' })
+      .expect(201);
+    await http().get(`/events/${eventId}/stages`).set(as(bob)).expect(200);
+    await http()
+      .post(`/events/${eventId}/stages`)
+      .set(as(bob))
+      .send({ name: 'Side stage' })
+      .expect(403);
+    await http()
+      .post(`/events/${eventId}/stages`)
+      .set(as(alice))
+      .send({ name: 'Main stage' })
+      .expect(201);
+  });
+
+  it('notifications are private to their owner', async () => {
+    await http()
+      .get(`/notifications/user/${alice}`)
+      .set(as(mallory))
+      .expect(403);
+    await http().get('/notifications/user/me/count').set(as(alice)).expect(200);
+  });
+
+  it('a user with no workspace gets one on first event', async () => {
+    const newbie = uid('newbie');
+    const res = await http()
+      .post('/events')
+      .set(as(newbie))
+      .send(event)
+      .expect(201);
+    const ws = await http().get('/workspaces').set(as(newbie)).expect(200);
+    expect(ws.body).toHaveLength(1);
+    expect(res.body.workspaceId).toBe(ws.body[0].id);
+  });
+});

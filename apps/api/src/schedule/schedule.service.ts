@@ -20,7 +20,7 @@ export class ScheduleService {
       data: {
         eventId,
         title: dto.title,
-        kind: dto.kind as ScheduleKind,
+        kind: dto.kind,
         startAt: new Date(dto.startAt),
         endAt: new Date(dto.endAt),
         stageId: dto.stageId,

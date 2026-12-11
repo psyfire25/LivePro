@@ -1,51 +1,67 @@
-import { Test, TestingModule } from '@nestjs/testing';
+import { Test } from '@nestjs/testing';
+import { ForbiddenException } from '@nestjs/common';
 import { WorkspacesController } from './workspaces.controller';
 import { WorkspacesService } from './workspaces.service';
+import {
+  accessProvider,
+  alice,
+  mockAccess,
+  type AccessMock,
+} from '../auth/testing';
 
 describe('WorkspacesController', () => {
   let controller: WorkspacesController;
-  let service: WorkspacesService;
-
-  const mockWorkspacesService = {
-    list: jest.fn(),
+  let access: AccessMock;
+  const svc = {
+    getMembership: jest.fn(),
+    upsertMember: jest.fn(),
+    listForUser: jest.fn(),
     create: jest.fn(),
   };
 
   beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
+    jest.clearAllMocks();
+    access = mockAccess();
+    const module = await Test.createTestingModule({
       controllers: [WorkspacesController],
       providers: [
-        {
-          provide: WorkspacesService,
-          useValue: mockWorkspacesService,
-        },
+        { provide: WorkspacesService, useValue: svc },
+        accessProvider(access),
       ],
     }).compile();
-
-    controller = module.get<WorkspacesController>(WorkspacesController);
-    service = module.get<WorkspacesService>(WorkspacesService);
+    controller = module.get(WorkspacesController);
   });
 
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
+  it('lists only the caller’s workspaces', async () => {
+    await controller.list(alice);
+    expect(svc.listForUser).toHaveBeenCalledWith(alice.id);
   });
 
-  describe('list', () => {
-    it('should return workspaces', async () => {
-      const result = [{ id: '1', name: 'Test Workspace' }];
-      jest.spyOn(service, 'list').mockResolvedValue(result as any);
+  it('makes the creator the owner', async () => {
+    await controller.create(alice, { name: 'Acme' });
+    expect(svc.create).toHaveBeenCalledWith({ name: 'Acme' }, alice.id);
+  });
 
-      expect(await controller.list()).toBe(result);
+  it('resolves "me" to the caller', async () => {
+    svc.getMembership.mockResolvedValue({ role: 'STAFF' });
+    await controller.getMembership(alice, 'ws1', 'me');
+    expect(svc.getMembership).toHaveBeenCalledWith('ws1', alice.id);
+  });
+
+  it('stops a MANAGER granting MANAGER', async () => {
+    access.assertWorkspace.mockResolvedValue('MANAGER');
+    await expect(
+      controller.upsert(alice, 'ws1', { userId: 'user_bob', role: 'MANAGER' }),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+    expect(svc.upsertMember).not.toHaveBeenCalled();
+  });
+
+  it('lets a MANAGER add STAFF', async () => {
+    access.assertWorkspace.mockResolvedValue('MANAGER');
+    await controller.upsert(alice, 'ws1', {
+      userId: 'user_bob',
+      role: 'STAFF',
     });
-  });
-
-  describe('create', () => {
-    it('should create a workspace', async () => {
-      const dto = { name: 'New Workspace', slug: 'new-workspace' };
-      const result = { id: '1', ...dto };
-      jest.spyOn(service, 'create').mockResolvedValue(result as any);
-
-      expect(await controller.create(dto)).toBe(result);
-    });
+    expect(svc.upsertMember).toHaveBeenCalledWith('ws1', 'user_bob', 'STAFF');
   });
 });

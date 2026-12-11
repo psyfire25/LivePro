@@ -49,8 +49,9 @@ describe('ScheduleService', () => {
     it('should create a schedule item', async () => {
       const dto = {
         title: 'New Item',
-        startTime: new Date(),
-        endTime: new Date(),
+        kind: 'NOTE' as any,
+        startAt: new Date().toISOString(),
+        endAt: new Date().toISOString(),
       };
       const result = { id: '1', ...dto };
       jest

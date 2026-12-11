@@ -1,4 +1,4 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3333";
+import { apiFetch } from "@repo/auth/api-fetch";
 
 interface ShiftData {
     userId: string;
@@ -17,7 +17,7 @@ interface StaffingRequestData {
 }
 
 async function fetchAPI(endpoint: string, options: RequestInit = {}) {
-    const res = await fetch(`${API_URL}${endpoint}`, {
+    const res = await apiFetch(endpoint, {
         ...options,
         headers: {
             "Content-Type": "application/json",

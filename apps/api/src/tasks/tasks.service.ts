@@ -21,7 +21,7 @@ export class TasksService {
         eventId,
         title: dto.title,
         description: dto.description,
-        priority: (dto.priority ?? 'MEDIUM') as TaskPriority,
+        priority: dto.priority ?? 'MEDIUM',
         dueAt: dto.dueAt ? new Date(dto.dueAt) : undefined,
         stageId: dto.stageId,
       },
@@ -35,7 +35,7 @@ export class TasksService {
     if (!existing) throw new NotFoundException('Task not found');
     return this.prisma.task.update({
       where: { id },
-      data: { status: dto.status as TaskStatus },
+      data: { status: dto.status },
     });
   }
 }

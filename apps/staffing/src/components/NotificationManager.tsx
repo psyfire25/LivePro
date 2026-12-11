@@ -1,9 +1,9 @@
 'use client';
 
+import { apiFetch } from "@repo/auth/api-fetch";
 import { useEffect, useState } from 'react';
 import { useAuth } from '@clerk/nextjs';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
 
 export function NotificationManager() {
     const { userId } = useAuth();
@@ -66,7 +66,7 @@ export function NotificationManager() {
             await navigator.serviceWorker.ready;
 
             // Get VAPID public key from server
-            const response = await fetch(`${API_BASE_URL}/notifications/push/vapid-public-key`);
+            const response = await apiFetch(`/notifications/push/vapid-public-key`);
             const { publicKey } = await response.json();
 
             // Subscribe to push notifications
@@ -76,13 +76,12 @@ export function NotificationManager() {
             });
 
             // Send subscription to server
-            await fetch(`${API_BASE_URL}/notifications/push/subscribe`, {
+            await apiFetch(`/notifications/push/subscribe`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({
-                    userId,
                     subscription: subscription.toJSON(),
                 }),
             });
@@ -108,7 +107,7 @@ export function NotificationManager() {
                 await subscription.unsubscribe();
 
                 // Remove subscription from server
-                await fetch(`${API_BASE_URL}/notifications/push/unsubscribe`, {
+                await apiFetch(`/notifications/push/unsubscribe`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',

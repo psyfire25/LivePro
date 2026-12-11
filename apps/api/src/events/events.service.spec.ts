@@ -38,7 +38,10 @@ describe('EventsService', () => {
       const result = [{ id: '1', name: 'Test Event' }];
       jest.spyOn(prisma.event, 'findMany').mockResolvedValue(result as any);
 
-      expect(await service.list()).toBe(result);
+      expect(await service.list(['ws1'])).toBe(result);
+      expect(prisma.event.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { workspaceId: { in: ['ws1'] } } }),
+      );
     });
   });
 
@@ -53,7 +56,13 @@ describe('EventsService', () => {
 
   describe('create', () => {
     it('should create a new event', async () => {
-      const dto = { name: 'New Event', slug: 'new-event' };
+      const dto = {
+        name: 'New Event',
+        type: 'CONCERT' as any,
+        startAt: new Date().toISOString(),
+        endAt: new Date().toISOString(),
+        workspaceId: 'ws1',
+      };
       const result = { id: '1', ...dto };
       jest.spyOn(prisma.event, 'create').mockResolvedValue(result as any);
 

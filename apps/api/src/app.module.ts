@@ -9,11 +9,13 @@ import { TasksModule } from './tasks/tasks.module';
 import { WorkspacesModule } from './workspaces/workspaces.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { StaffingModule } from './staffing/staffing.module';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
   imports: [
     ScheduleModule,
     PrismaModule,
+    AuthModule,
     EventsModule,
     StagesModule,
     TasksModule,

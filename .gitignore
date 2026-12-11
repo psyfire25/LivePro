@@ -39,3 +39,7 @@ dist/
 /generated/prisma
 
 /generated/prisma
+
+# local test output
+test-results.log
+test_output.txt

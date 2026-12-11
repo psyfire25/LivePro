@@ -14,7 +14,7 @@
     "test:e2e": "turbo run test:e2e",
     "test:coverage": "turbo run test:coverage",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
-    "gen:openapi": "(curl -fsSL http://localhost:4000/docs-json -o packages/api-types/schema.json || curl -fsSL http://localhost:4000/api-json -o packages/api-types/schema.json || curl -fsSL http://localhost:4000/api/docs-json -o packages/api-types/schema.json || curl -fsSL http://localhost:4000/api/api-json -o packages/api-types/schema.json) && pnpm --filter @livepro/api-types run gen",
+    "gen:openapi": "(curl -fsSL http://localhost:3333/docs-json -o packages/api-types/schema.json || curl -fsSL http://localhost:3333/api-json -o packages/api-types/schema.json || curl -fsSL http://localhost:3333/api/docs-json -o packages/api-types/schema.json || curl -fsSL http://localhost:3333/api/api-json -o packages/api-types/schema.json) && pnpm --filter @livepro/api-types run gen",
     "build:api-types": "pnpm --filter @livepro/api-types run build",
     "db:generate": "pnpm -F api run db:generate",
     "db:migrate": "pnpm -F api run db:migrate",
@@ -23,19 +23,24 @@
     "db:reset": "pnpm -F api run db:reset"
   },
   "devDependencies": {
-    "@types/node": "^22.15.30",
-    "@types/react": "^19.1.0",
-    "openapi-typescript": "^7.9.1",
-    "prettier": "^3.6.0",
-    "prettier-plugin-tailwindcss": "^0.6.11",
-    "turbo": "^2.5.6",
-    "typescript": "^5.9.2"
+    "@types/node": "^22.20.8",
+    "@types/react": "19.3.3",
+    "openapi-typescript": "^7.13.0",
+    "prettier": "^3.10.2",
+    "prettier-plugin-tailwindcss": "^0.6.14",
+    "turbo": "^2.11.14",
+    "typescript": "^5.9.3"
   },
   "packageManager": "pnpm@8.15.6",
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   },
-  "dependencies": {
-    "@clerk/nextjs": "^6.35.2"
+  "pnpm": {
+    "overrides": {
+      "react": "19.1.10",
+      "react-dom": "19.1.10",
+      "@types/react": "19.3.3",
+      "@types/react-dom": "19.3.0"
+    }
   }
 }

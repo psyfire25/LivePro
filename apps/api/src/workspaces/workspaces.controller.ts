@@ -1,36 +1,71 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  ForbiddenException,
+  Get,
+  NotFoundException,
+  Param,
+  Post,
+} from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 import { WorkspacesService } from './workspaces.service';
 import { CreateWorkspaceDto } from './dto/create-workspace.dto';
 import { UpsertWorkspaceMemberDto } from './dto/upsert-workspace-member.dto';
+import { AccessService } from '../auth/access.service';
+import { CurrentUser, type AuthUser } from '../auth/current-user.decorator';
 
+@ApiTags('workspaces')
 @Controller('workspaces')
 export class WorkspacesController {
-  constructor(private svc: WorkspacesService) {}
+  constructor(
+    private svc: WorkspacesService,
+    private access: AccessService,
+  ) {}
 
   @Get(':workspaceId/members/:userId')
-  getMembership(
+  async getMembership(
+    @CurrentUser() user: AuthUser,
     @Param('workspaceId') ws: string,
     @Param('userId') userId: string,
   ) {
-    return this.svc.getMembership(ws, userId);
+    await this.access.assertWorkspace(user.id, ws);
+    const m = await this.svc.getMembership(
+      ws,
+      userId === 'me' ? user.id : userId,
+    );
+    if (!m) throw new NotFoundException('Member not found');
+    return m;
   }
 
+  /** Add or change a member. Managers can add up to LEAD; only directors grant MANAGER/DIRECTOR. */
   @Post(':workspaceId/members')
-  upsert(
+  async upsert(
+    @CurrentUser() user: AuthUser,
     @Param('workspaceId') ws: string,
     @Body() body: UpsertWorkspaceMemberDto,
   ) {
-    // body.role is now typed as WorkspaceRole, which matches the service
+    const myRole = await this.access.assertWorkspace(user.id, ws, 'MANAGER');
+    const elevated = body.role === 'MANAGER' || body.role === 'DIRECTOR';
+    if (elevated && myRole !== 'DIRECTOR') {
+      throw new ForbiddenException('Only directors can grant this role');
+    }
+    if (
+      body.userId === user.id &&
+      myRole === 'DIRECTOR' &&
+      body.role !== 'DIRECTOR'
+    ) {
+      throw new ForbiddenException('Directors cannot demote themselves');
+    }
     return this.svc.upsertMember(ws, body.userId, body.role);
   }
 
   @Get()
-  list() {
-    return this.svc.list();
+  list(@CurrentUser() user: AuthUser) {
+    return this.svc.listForUser(user.id);
   }
 
   @Post()
-  create(@Body() dto: CreateWorkspaceDto) {
-    return this.svc.create(dto);
+  create(@CurrentUser() user: AuthUser, @Body() dto: CreateWorkspaceDto) {
+    return this.svc.create(dto, user.id);
   }
 }

@@ -1,4 +1,4 @@
-const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+import { apiFetch } from "@repo/auth/api-fetch";
 
 export type EventType =
   | "CLUB_NIGHT"
@@ -8,6 +8,7 @@ export type EventType =
   | "PRIVATE";
 
 export type EventInput = {
+  workspaceId?: string;
   name: string;
   type: EventType;
   startAt: string;
@@ -51,8 +52,22 @@ export type RecentActivityItem = {
   app: string;
 };
 
+export type Workspace = { id: string; name: string };
+
+export async function createWorkspace(name: string): Promise<Workspace> {
+  const res = await apiFetch(`/workspaces`, {
+    method: "POST",
+    body: JSON.stringify({ name }),
+  });
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    throw new Error(text || "Failed to create workspace");
+  }
+  return (await res.json()) as Workspace;
+}
+
 export async function createEvent(input: EventInput): Promise<Event> {
-  const res = await fetch(`${BASE}/events`, {
+  const res = await apiFetch(`/events`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
@@ -67,19 +82,19 @@ export async function createEvent(input: EventInput): Promise<Event> {
 }
 
 export async function getEvents(): Promise<Event[]> {
-  const res = await fetch(`${BASE}/events`);
+  const res = await apiFetch(`/events`);
   if (!res.ok) throw new Error("Failed to fetch events");
   return (await res.json()) as Event[];
 }
 
 export async function getShifts(): Promise<Shift[]> {
-  const res = await fetch(`${BASE}/staffing/shifts`);
+  const res = await apiFetch(`/staffing/shifts`);
   if (!res.ok) throw new Error("Failed to fetch shifts");
   return (await res.json()) as Shift[];
 }
 
 export async function getStaffingRequests(): Promise<StaffingRequest[]> {
-  const res = await fetch(`${BASE}/staffing/requests`);
+  const res = await apiFetch(`/staffing/requests`);
   if (!res.ok) throw new Error("Failed to fetch staffing requests");
   return (await res.json()) as StaffingRequest[];
 }

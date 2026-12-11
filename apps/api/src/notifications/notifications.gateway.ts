@@ -1,4 +1,3 @@
-'use client';
 import {
   WebSocketGateway,
   WebSocketServer,
@@ -7,12 +6,12 @@ import {
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 import { Injectable } from '@nestjs/common';
+import { TokenVerifierService } from '../auth/token-verifier.service';
+import { allowedOrigins } from '../auth/origins';
 
 @Injectable()
 @WebSocketGateway({
-  cors: {
-    origin: '*', // Configure appropriately for production
-  },
+  cors: { origin: allowedOrigins(), credentials: true },
   namespace: '/notifications',
 })
 export class NotificationsGateway
@@ -23,13 +22,20 @@ export class NotificationsGateway
 
   private userSockets = new Map<string, Set<string>>();
 
-  handleConnection(client: Socket) {
-    const userId = client.handshake.query.userId as string;
+  constructor(private readonly verifier: TokenVerifierService) {}
 
-    if (!userId) {
-      client.disconnect();
+  /** Clients connect with `io(url, { auth: { token } })` using a Clerk session token. */
+  async handleConnection(client: Socket) {
+    let userId: string;
+    try {
+      const token = (client.handshake.auth as { token?: string } | undefined)
+        ?.token;
+      userId = await this.verifier.verify(token);
+    } catch {
+      client.disconnect(true);
       return;
     }
+    (client.data as { userId?: string }).userId = userId;
 
     // Track user's socket
     if (!this.userSockets.has(userId)) {
@@ -41,7 +47,7 @@ export class NotificationsGateway
   }
 
   handleDisconnect(client: Socket) {
-    const userId = client.handshake.query.userId as string;
+    const userId = (client.data as { userId?: string }).userId;
 
     if (userId && this.userSockets.has(userId)) {
       this.userSockets.get(userId)!.delete(client.id);

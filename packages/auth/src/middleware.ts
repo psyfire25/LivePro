@@ -11,13 +11,14 @@ export type AuthMiddleware = (
 
 /**
  * Create a Clerk middleware that protects all routes except the provided public ones.
- * By default, only sign-in and sign-up are public.
+ * By default only sign-in and sign-up are public. Route handlers under /api are
+ * protected too: list a specific path (e.g. a webhook) in publicRoutes to open it.
  */
 export function createAuthMiddleware(
   { publicRoutes }: { publicRoutes?: (string | RegExp)[] } = {}
 ): AuthMiddleware {
   const isPublic = createRouteMatcher(
-    publicRoutes ?? ["/sign-in(.*)", "/sign-up(.*)", "/api/(.*)"]
+    publicRoutes ?? ["/sign-in(.*)", "/sign-up(.*)"]
   );
 
   // Clerk v6: auth.protect() is async
@@ -27,7 +28,7 @@ export function createAuthMiddleware(
   }) as AuthMiddleware;
 }
 
-// Default auth middleware (protect everything except sign-in/up/api)
+// Default auth middleware (protect everything except sign-in/up)
 export const defaultMiddleware: AuthMiddleware = createAuthMiddleware();
 
 // Recommended matcher config (exclude static assets and _next)

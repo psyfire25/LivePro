@@ -1,57 +1,49 @@
-import { Test, TestingModule } from '@nestjs/testing';
+import { Test } from '@nestjs/testing';
 import { ScheduleController } from './schedule.controller';
 import { ScheduleService } from './schedule.service';
+import {
+  accessProvider,
+  alice,
+  forbidden,
+  mockAccess,
+  type AccessMock,
+} from '../auth/testing';
 
 describe('ScheduleController', () => {
   let controller: ScheduleController;
-  let service: ScheduleService;
-
-  const mockScheduleService = {
+  let access: AccessMock;
+  const svc = {
     list: jest.fn(),
     create: jest.fn(),
     update: jest.fn(),
-    delete: jest.fn(),
+    remove: jest.fn(),
   };
 
   beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
+    jest.clearAllMocks();
+    access = mockAccess();
+    const module = await Test.createTestingModule({
       controllers: [ScheduleController],
       providers: [
-        {
-          provide: ScheduleService,
-          useValue: mockScheduleService,
-        },
+        { provide: ScheduleService, useValue: svc },
+        accessProvider(access),
       ],
     }).compile();
-
-    controller = module.get<ScheduleController>(ScheduleController);
-    service = module.get<ScheduleService>(ScheduleService);
+    controller = module.get(ScheduleController);
   });
 
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
+  it('lists for members', async () => {
+    await controller.list(alice, 'e1');
+    expect(access.assertEvent).toHaveBeenCalledWith(alice.id, 'e1');
   });
 
-  describe('list', () => {
-    it('should return schedule items', async () => {
-      const result = [{ id: '1', title: 'Test Item' }];
-      jest.spyOn(service, 'list').mockResolvedValue(result as any);
-
-      expect(await controller.list('event-1')).toBe(result);
-    });
-  });
-
-  describe('create', () => {
-    it('should create a schedule item', async () => {
-      const dto = {
-        title: 'New Item',
-        startTime: new Date(),
-        endTime: new Date(),
-      };
-      const result = { id: '1', ...dto };
-      jest.spyOn(service, 'create').mockResolvedValue(result as any);
-
-      expect(await controller.create('event-1', dto)).toBe(result);
-    });
+  it.each([
+    ['update', (c: ScheduleController) => c.update(alice, 'e1', 'i1', {})],
+    ['remove', (c: ScheduleController) => c.remove(alice, 'e1', 'i1')],
+  ])('%s needs MANAGER', async (method, call) => {
+    access.assertEvent.mockImplementation(forbidden);
+    await expect(call(controller)).rejects.toThrow();
+    expect(access.assertEvent).toHaveBeenCalledWith(alice.id, 'e1', 'MANAGER');
+    expect(svc[method as 'update' | 'remove']).not.toHaveBeenCalled();
   });
 });

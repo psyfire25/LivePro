@@ -1,7 +1,10 @@
-// src/workspaces/dto/upsert-workspace-member.dto.ts
+import { ApiProperty } from '@nestjs/swagger';
+import { IsEnum, IsString } from 'class-validator';
 import { WorkspaceRole } from '@prisma/client';
 
 export class UpsertWorkspaceMemberDto {
-  userId: string;
-  role: WorkspaceRole;
+  @ApiProperty({ description: 'Clerk user id' }) @IsString() userId!: string;
+  @ApiProperty({ enum: WorkspaceRole })
+  @IsEnum(WorkspaceRole)
+  role!: WorkspaceRole;
 }

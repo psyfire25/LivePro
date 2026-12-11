@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { Gradient, Tile, Button, Stepper } from "@repo/ui";
-import { createEvent } from "@/src/lib/api";
+import { createEvent, createWorkspace } from "@/src/lib/api";
 import { Reveal } from "@repo/motion";
 import Link from "next/link";
 
@@ -54,14 +54,15 @@ export default function Onboarding() {
   async function finish() {
     setError(null);
     try {
-      // Persist lightweight onboarding context for other apps to read if needed
-      localStorage.setItem("livepro.workspace", workspace.trim());
+      // Create the workspace (caller becomes DIRECTOR) and remember its id for the other apps
+      setProvisioning(true);
+      const ws = await createWorkspace(workspace.trim() || "My workspace");
+      localStorage.setItem("livepro.workspace", ws.id);
       localStorage.setItem("livepro.email", email.trim());
       localStorage.setItem("livepro.modules", JSON.stringify(selected));
 
       // Provision a starter Event if Production is selected
       if (selected.production) {
-        setProvisioning(true);
         const now = new Date();
         const start = new Date(now.getTime() + 60 * 60 * 1000); // +1h
         const end = new Date(start.getTime() + 3 * 60 * 60 * 1000); // +3h
@@ -72,6 +73,7 @@ export default function Onboarding() {
           startAt: start.toISOString(),
           endAt: end.toISOString(),
           location: "TBD",
+          workspaceId: ws.id,
         });
         setCreatedEventId(ev.id);
       }

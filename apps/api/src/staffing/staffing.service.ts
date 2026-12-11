@@ -3,26 +3,52 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { CreateShiftDto } from './dto/create-shift.dto';
 import { CreateStaffingRequestDto } from './dto/create-staffing-request.dto';
 
+const PUBLIC_USER = { id: true, name: true, email: true } as const;
+
 @Injectable()
 export class StaffingService {
   constructor(private prisma: PrismaService) {}
 
-  async getRoster() {
+  async getRoster(workspaceIds: string[]) {
+    const memberIds = await this.prisma.workspaceMember.findMany({
+      where: { workspaceId: { in: workspaceIds } },
+      select: { userId: true },
+      distinct: ['userId'],
+    });
     return this.prisma.user.findMany({
-      include: {
-        shifts: true,
+      where: { id: { in: memberIds.map((m) => m.userId) } },
+      select: {
+        ...PUBLIC_USER,
+        shifts: {
+          where: {
+            OR: [
+              { event: { workspaceId: { in: workspaceIds } } },
+              { eventId: null },
+            ],
+          },
+        },
       },
     });
   }
 
-  async getShifts(userId?: string, eventId?: string) {
+  /** Shifts the viewer may see: on events in their workspaces, plus their own. */
+  async getShifts(q: {
+    viewerId: string;
+    workspaceIds: string[];
+    userId?: string;
+    eventId?: string;
+  }) {
     return this.prisma.shift.findMany({
       where: {
-        userId,
-        eventId,
+        userId: q.userId,
+        eventId: q.eventId,
+        OR: [
+          { event: { workspaceId: { in: q.workspaceIds } } },
+          { userId: q.viewerId },
+        ],
       },
       include: {
-        user: true,
+        user: { select: PUBLIC_USER },
         event: true,
       },
     });
@@ -41,8 +67,9 @@ export class StaffingService {
     });
   }
 
-  async getRequests() {
+  async getRequests(workspaceIds: string[]) {
     return this.prisma.staffingRequest.findMany({
+      where: { event: { workspaceId: { in: workspaceIds } } },
       include: {
         event: true,
       },

@@ -20,11 +20,20 @@ export class WorkspacesService {
     });
   }
 
-  list() {
-    return this.prisma.workspace.findMany();
+  listForUser(userId: string) {
+    return this.prisma.workspace.findMany({
+      where: { members: { some: { userId } } },
+      orderBy: { createdAt: 'asc' },
+    });
   }
 
-  create(dto: { name: string; slug: string }) {
-    return this.prisma.workspace.create({ data: dto });
+  /** Creates a workspace with the caller as its DIRECTOR. */
+  create(dto: { name: string }, ownerId: string) {
+    return this.prisma.workspace.create({
+      data: {
+        name: dto.name,
+        members: { create: { userId: ownerId, role: 'DIRECTOR' } },
+      },
+    });
   }
 }

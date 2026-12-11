@@ -7,8 +7,11 @@ import { CreateEventDto } from './dto/create-event.dto';
 export class EventsService {
   constructor(private prisma: PrismaService) {}
 
-  list() {
-    return this.prisma.event.findMany({ orderBy: { startAt: 'desc' } });
+  list(workspaceIds: string[]) {
+    return this.prisma.event.findMany({
+      where: { workspaceId: { in: workspaceIds } },
+      orderBy: { startAt: 'desc' },
+    });
   }
 
   async get(id: string) {
@@ -24,14 +27,15 @@ export class EventsService {
     return event;
   }
 
-  create(dto: CreateEventDto) {
+  create(dto: CreateEventDto & { workspaceId: string }) {
     return this.prisma.event.create({
       data: {
         name: dto.name,
-        type: dto.type as EventType,
+        type: dto.type,
         startAt: new Date(dto.startAt),
         endAt: new Date(dto.endAt),
         location: dto.location,
+        workspaceId: dto.workspaceId,
       },
     });
   }
