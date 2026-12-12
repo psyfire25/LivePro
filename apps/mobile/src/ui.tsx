@@ -12,8 +12,8 @@ import {
 } from "react-native";
 
 const palettes = {
-  light: { bg: "#fafafa", fg: "#0f172a", muted: "#64748b", card: "#ffffff", border: "#e5e7eb", accent: "#2563eb", danger: "#b91c1c" },
-  dark: { bg: "#0b0f19", fg: "#e5e7eb", muted: "#94a3b8", card: "#0f172a", border: "#1f2937", accent: "#60a5fa", danger: "#f87171" },
+  light: { bg: "#fafafa", fg: "#0f172a", muted: "#64748b", card: "#ffffff", border: "#e5e7eb", accent: "#2563eb", danger: "#b91c1c", success: "#15803d", warning: "#b45309" },
+  dark: { bg: "#0b0f19", fg: "#e5e7eb", muted: "#94a3b8", card: "#0f172a", border: "#1f2937", accent: "#60a5fa", danger: "#f87171", success: "#4ade80", warning: "#fbbf24" },
 };
 
 /** The same light/dark tokens as the web app's --lp-* variables. */
@@ -80,6 +80,21 @@ export function Button({ title, onPress, disabled }: { title: string; onPress: (
   );
 }
 
+/** A pill that toggles between options, e.g. payment method. */
+export function Chip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+  const t = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      style={[styles.chip, { borderColor: selected ? t.fg : t.border, backgroundColor: selected ? t.fg : "transparent" }]}
+    >
+      <Text style={{ color: selected ? t.bg : t.fg, fontSize: 15 }}>{label}</Text>
+    </Pressable>
+  );
+}
+
 export function ErrorText({ error }: { error?: Error | string }) {
   const t = useTheme();
   if (!error) return null;
@@ -99,4 +114,5 @@ const styles = StyleSheet.create({
   card: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 12, padding: 14, gap: 4 },
   section: { gap: 10 },
   button: { borderRadius: 10, paddingVertical: 14, alignItems: "center" },
+  chip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
 });

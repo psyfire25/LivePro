@@ -15,7 +15,6 @@ export type Traders = {
   outbox: Outbox;
 };
 
-/** Exported so previews and tests can supply their own data source. */
 const Ctx = createContext<Traders | null>(null);
 
 const localStore: KeyValueStore = {
@@ -29,15 +28,15 @@ export function TradersProvider({ children }: { children: ReactNode }) {
   const t = useMemo(() => api.traders(ws.id), [api, ws.id]);
   const settings = useAsync(() => t.settings(), [t]);
   const currency = settings.data?.currency ?? "GBP";
+  // One queue per workspace in this browser; it survives reloads. Kept apart
+  // from the currency so loading settings doesn't create a second outbox.
+  const outbox = useMemo(
+    () => createOutbox({ store: localStore, key: `lp-outbox:${ws.id}`, send: (orders) => t.syncOrders(orders) }),
+    [t, ws.id],
+  );
   const value = useMemo<Traders>(
-    () => ({
-      t,
-      currency,
-      money: (minor) => formatMoney(minor, currency),
-      // One queue per workspace in this browser; it survives reloads.
-      outbox: createOutbox({ store: localStore, key: `lp-outbox:${ws.id}`, send: (orders) => t.syncOrders(orders) }),
-    }),
-    [t, currency, ws.id],
+    () => ({ t, currency, money: (minor) => formatMoney(minor, currency), outbox }),
+    [t, currency, outbox],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -30,6 +30,18 @@ export default function WorkspaceHome() {
       <Stack.Screen options={{ title: d?.ws.name ?? "" }} />
       <ErrorText error={data.error} />
       {!d && data.loading && <Loading />}
+      {d?.ws.modules.includes("TRADERS") && (
+        <Section title="Traders">
+          <Card onPress={() => router.push({ pathname: "/w/[workspaceId]/traders", params: { workspaceId } })}>
+            <T>Till</T>
+            <T variant="muted">Take orders, even with no signal</T>
+          </Card>
+          <Card onPress={() => router.push({ pathname: "/w/[workspaceId]/traders/kitchen", params: { workspaceId } })}>
+            <T>Kitchen</T>
+            <T variant="muted">Orders waiting to be made</T>
+          </Card>
+        </Section>
+      )}
       {d?.ws.modules.includes("STAFFING") && (
         <Section title="My shifts">
           {d.shifts.length === 0 ? <Empty>No upcoming shifts.</Empty> : d.shifts.map((s) => (
