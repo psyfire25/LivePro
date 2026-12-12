@@ -5,13 +5,9 @@
     "DATABASE_URL",
     "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
     "CLERK_SECRET_KEY",
-    "NEXT_PUBLIC_PRODUCTION_URL",
-    "NEXT_PUBLIC_TALENT_URL",
-    "NEXT_PUBLIC_STAFFING_URL",
-    "NEXT_PUBLIC_FINANCE_URL",
-    "NEXT_PUBLIC_WEB_URL",
-    "NEXT_PUBLIC_DOCS_URL",
-    "NEXT_PUBLIC_API_URL"
+    "NEXT_PUBLIC_API_URL",
+    "EXPO_PUBLIC_API_URL",
+    "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY"
   ],
   "tasks": {
     "build": {
@@ -39,13 +35,10 @@
     },
     "check-types": {
       "dependsOn": [
-        "^build"
+        "^check-types"
       ]
     },
     "test": {
-      "dependsOn": [
-        "^build"
-      ],
       "outputs": [
         "coverage/**"
       ]

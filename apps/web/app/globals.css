@@ -3,5 +3,10 @@
 @import "@repo/ui/styles.css";
 @import "@repo/motion/styles.css";
 
-/* Use the shared theme defaults from @repo/ui */
-body { background: var(--lp-bg); color: var(--lp-fg); }
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+body {
+  background: var(--lp-bg);
+  color: var(--lp-fg);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}

@@ -1,0 +1,168 @@
+"use client";
+
+import type { Event, RosterEntry } from "@livepro/core";
+import { Button, Input } from "@repo/ui";
+import { useState } from "react";
+import { Empty, ErrorNote, Field, Loading, PageHeader, Section, Select } from "@/components/page";
+import { useSearch } from "@/components/search-context";
+import { useCan, useWorkspace } from "@/components/workspace-context";
+import { useApi } from "@/lib/api";
+import { fmtDateTime, fmtTime, localInputToIso } from "@/lib/format";
+import { useAsync } from "@/lib/use-async";
+
+export default function StaffingPage() {
+  const ws = useWorkspace();
+  const api = useApi();
+  const isLead = useCan("LEAD");
+  const isManager = useCan("MANAGER");
+  const { query } = useSearch();
+  const [error, setError] = useState<string>();
+
+  const data = useAsync(async () => {
+    const [roster, shifts, requests, events] = await Promise.all([
+      api.staffing.roster(ws.id),
+      api.staffing.shifts(),
+      api.staffing.requests(),
+      ws.modules.includes("PRODUCTION") ? api.events.list(ws.id) : Promise.resolve([] as Event[]),
+    ]);
+    // Shifts and requests come back for all of the user's workspaces; keep this one's.
+    const inWs = (e?: Event | null) => !e || e.workspaceId === ws.id;
+    return { roster, shifts: shifts.filter((s) => inWs(s.event)), requests: requests.filter((r) => inWs(r.event)), events };
+  }, [api, ws.id]);
+
+  const act = async (fn: () => Promise<unknown>) => {
+    setError(undefined);
+    try {
+      await fn();
+      await data.reload();
+      return true;
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Something went wrong.");
+      return false;
+    }
+  };
+
+  if (data.error) return <ErrorNote error={data.error} />;
+  if (!data.data) return <Loading />;
+  const { roster, shifts, requests, events } = data.data;
+  const q = query.trim().toLowerCase();
+  const people = roster.filter((p) => !q || `${p.name ?? ""} ${p.email}`.toLowerCase().includes(q));
+  const upcoming = shifts.filter((s) => new Date(s.endAt).getTime() >= Date.now());
+
+  return (
+    <>
+      <PageHeader title="Staffing" subtitle="Your crew, their shifts and what each event still needs." />
+      <ErrorNote error={error} />
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Section title={`Roster (${roster.length})`}>
+          {people.length === 0 ? <Empty>No one matches.</Empty> : (
+            <ul className="divide-y divide-[var(--lp-border)]">
+              {people.map((p) => (
+                <li key={p.id} className="flex justify-between py-2 text-sm">
+                  <span>
+                    <span className="font-medium">{p.name ?? p.email}</span>
+                    {p.name && <span className="ml-2 text-xs opacity-60">{p.email}</span>}
+                  </span>
+                  <span className="text-xs opacity-60">{p.shifts.length} shift{p.shifts.length === 1 ? "" : "s"}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Section>
+
+        <Section title="Staffing requests">
+          {isLead && events.length > 0 && <RequestForm events={events} onSubmit={(i) => act(() => api.staffing.createRequest(i))} />}
+          {requests.length === 0 ? <Empty>No open requests.</Empty> : (
+            <ul className="divide-y divide-[var(--lp-border)]">
+              {requests.map((r) => (
+                <li key={r.id} className="flex justify-between py-2 text-sm">
+                  <span>{r.quantity} × {r.role}{r.event ? ` · ${r.event.name}` : ""}</span>
+                  <span className="text-xs opacity-60">{r.status}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Section>
+      </div>
+
+      <Section title="Upcoming shifts">
+        {isManager && events.length > 0 && <ShiftForm roster={roster} events={events} onSubmit={(i) => act(() => api.staffing.createShift(i))} />}
+        {upcoming.length === 0 ? <Empty>No upcoming shifts.</Empty> : (
+          <table className="w-full text-left text-sm">
+            <thead><tr className="opacity-60"><th className="py-1">When</th><th>Who</th><th>Role</th><th>Event</th></tr></thead>
+            <tbody>
+              {upcoming.map((s) => (
+                <tr key={s.id} className="border-t border-[var(--lp-border)]">
+                  <td className="py-2">{fmtDateTime(s.startAt)}–{fmtTime(s.endAt)}</td>
+                  <td>{s.user?.name ?? s.user?.email ?? "–"}</td>
+                  <td>{s.role}</td>
+                  <td>{s.event?.name ?? "–"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </Section>
+    </>
+  );
+}
+
+function RequestForm({ events, onSubmit }: { events: Event[]; onSubmit: (i: { eventId: string; role: string; quantity: number }) => Promise<boolean> }) {
+  const [f, setF] = useState({ eventId: events[0]?.id ?? "", role: "", quantity: "1" });
+  return (
+    <form
+      className="mb-4 grid gap-2 sm:grid-cols-[1fr_1fr_5rem_auto]"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (!f.role.trim() || !f.eventId) return;
+        if (await onSubmit({ eventId: f.eventId, role: f.role.trim(), quantity: Math.max(1, Number(f.quantity) || 1) })) setF({ ...f, role: "", quantity: "1" });
+      }}
+    >
+      <Select aria-label="Event" value={f.eventId} onChange={(e) => setF({ ...f, eventId: e.target.value })}>
+        {events.map((ev) => <option key={ev.id} value={ev.id}>{ev.name}</option>)}
+      </Select>
+      <Input aria-label="Role" placeholder="Role, e.g. Rigger" value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })} />
+      <Input aria-label="How many" type="number" min={1} value={f.quantity} onChange={(e) => setF({ ...f, quantity: e.target.value })} />
+      <Button type="submit" variant="outline">Request</Button>
+    </form>
+  );
+}
+
+function ShiftForm({ roster, events, onSubmit }: {
+  roster: RosterEntry[];
+  events: Event[];
+  onSubmit: (i: { userId: string; eventId?: string; role: string; startAt: string; endAt: string }) => Promise<boolean>;
+}) {
+  const empty = { userId: roster[0]?.id ?? "", eventId: events[0]?.id ?? "", role: "", startAt: "", endAt: "" };
+  const [f, setF] = useState(empty);
+  return (
+    <form
+      className="mb-4 grid gap-3 sm:grid-cols-3 lg:grid-cols-6"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (!f.userId || !f.eventId || !f.role.trim() || !f.startAt || !f.endAt) return;
+        const ok = await onSubmit({
+          userId: f.userId, eventId: f.eventId, role: f.role.trim(),
+          startAt: localInputToIso(f.startAt), endAt: localInputToIso(f.endAt),
+        });
+        if (ok) setF(empty);
+      }}
+    >
+      <Field label="Who">
+        <Select value={f.userId} onChange={(e) => setF({ ...f, userId: e.target.value })}>
+          {roster.map((p) => <option key={p.id} value={p.id}>{p.name ?? p.email}</option>)}
+        </Select>
+      </Field>
+      <Field label="Event">
+        <Select value={f.eventId} onChange={(e) => setF({ ...f, eventId: e.target.value })}>
+          {events.map((ev) => <option key={ev.id} value={ev.id}>{ev.name}</option>)}
+        </Select>
+      </Field>
+      <Field label="Role"><Input value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })} /></Field>
+      <Field label="From"><Input type="datetime-local" value={f.startAt} onChange={(e) => setF({ ...f, startAt: e.target.value })} /></Field>
+      <Field label="To"><Input type="datetime-local" value={f.endAt} onChange={(e) => setF({ ...f, endAt: e.target.value })} /></Field>
+      <div className="flex items-end"><Button type="submit" variant="outline">Add shift</Button></div>
+    </form>
+  );
+}

@@ -7,24 +7,28 @@ export function Card({
 }: {
   title: string;
   children: ReactNode;
-  href: string;
+  href?: string;
 }) {
-  return (
-    <a
-      className="ui:group ui:rounded-lg ui:border ui:border-transparent ui:px-5 ui:py-4 ui:transition-colors hover:ui:border-neutral-700 hover:ui:bg-neutral-800/30"
-      href={`${href}?utm_source=create-turbo&utm_medium=with-tailwind&utm_campaign=create-turbo`}
-      rel="noopener noreferrer"
-      target="_blank"
-    >
-      <h2 className="ui:mb-3 ui:text-2xl ui:font-semibold">
-        {title}{" "}
-        <span className="ui:inline-block ui:transition-transform group-hover:ui:translate-x-1 motion-reduce:ui:transform-none">
-          -&gt;
-        </span>
+  const className =
+    "lp-card ui:group ui:block ui:no-underline ui:text-[var(--lp-fg)] ui:transition-colors hover:ui:border-[var(--lp-card-border-hover)]";
+  const body = (
+    <>
+      <h2 className="ui:mb-2 ui:text-lg ui:font-semibold">
+        {title}
+        {href && (
+          <span className="ui:ml-1 ui:inline-block ui:transition-transform group-hover:ui:translate-x-1 motion-reduce:ui:transform-none">
+            -&gt;
+          </span>
+        )}
       </h2>
-      <div className="ui:m-0 ui:max-w-[30ch] ui:text-sm ui:opacity-50">
-        {children}
-      </div>
+      <div className="ui:m-0 ui:text-sm ui:opacity-70">{children}</div>
+    </>
+  );
+  return href ? (
+    <a className={className} href={href}>
+      {body}
     </a>
+  ) : (
+    <div className={className}>{body}</div>
   );
 }

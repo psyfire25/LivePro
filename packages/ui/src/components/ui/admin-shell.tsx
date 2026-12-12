@@ -1,37 +1,47 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ComponentType, type ReactNode } from "react";
 import { SearchInput } from "./search-input";
-import { appConfig } from "../../lib/app-config";
-import { RequireAuth } from "@repo/auth";
 
-type NavItem = {
+export type NavItem = {
   href: string;
   label: string;
   icon?: ReactNode;
+  active?: boolean;
 };
+
+/** Anything that renders like <a>: pass next/link's Link for client-side navigation. */
+export type LinkComponent = ComponentType<{
+  href: string;
+  className?: string;
+  title?: string;
+  "aria-current"?: "page";
+  children?: ReactNode;
+}>;
+
+const PlainLink: LinkComponent = ({ children, ...props }) => <a {...props}>{children}</a>;
 
 export function AdminShell({
   children,
   rightSlot,
-  productNav = [
-    { href: appConfig.production, label: "Production", icon: "🎬" },
-    { href: appConfig.talent, label: "Talent", icon: "🎤" },
-    { href: appConfig.staffing, label: "Staffing", icon: "👥" },
-    { href: appConfig.finance, label: "Finance", icon: "💰" },
-    { href: appConfig.web, label: "Web", icon: "🌐" },
-    { href: appConfig.docs, label: "Docs", icon: "📚" },
-  ],
+  productNav = [],
   sideNav = [],
   appName = "LivePro",
+  homeHref = "/",
+  titleSlot,
   onSearch,
+  linkComponent: Link = PlainLink,
 }: {
   children: ReactNode;
   rightSlot?: ReactNode;
-  productNav?: (NavItem & { icon?: string })[]; // top bar app switcher
+  productNav?: NavItem[]; // icon rail: one entry per module
   sideNav?: NavItem[]; // left sidebar navigation
   appName?: string;
+  homeHref?: string;
+  /** Replaces the plain app name in the top bar, e.g. with a workspace switcher. */
+  titleSlot?: ReactNode;
   onSearch?: (query: string) => void;
+  linkComponent?: LinkComponent;
 }) {
   const [theme, setTheme] = useState<"light" | "dark">("light");
 
@@ -82,7 +92,6 @@ export function AdminShell({
   }
 
   return (
-    <RequireAuth>
       <div
         className="ui:flex ui:flex-row ui:min-h-screen ui:text-[var(--lp-fg)]"
         style={{
@@ -96,26 +105,27 @@ export function AdminShell({
           className="ui:w-16 ui:flex-shrink-0 ui:bg-black ui:text-white ui:flex ui:flex-col ui:items-center ui:py-4 ui:gap-4 ui:z-50"
           style={{ display: "flex", flexDirection: "column" }}
         >
-          <a
-            href="/"
+          <Link
+            href={homeHref}
             className="ui:w-10 ui:h-10 ui:bg-white/10 ui:rounded-xl ui:flex ui:items-center ui:justify-center ui:font-bold ui:text-lg ui:mb-4 ui:no-underline ui:text-white hover:ui:bg-white/20 ui:transition-colors"
           >
             LP
-          </a>
+          </Link>
 
           <nav
             className="ui:flex ui:flex-col ui:gap-2 ui:w-full ui:px-2"
             style={{ flexDirection: "column" }}
           >
             {productNav.map((l) => (
-              <a
+              <Link
                 key={l.href}
                 href={l.href}
-                className="ui:w-10 ui:h-10 ui:rounded-lg ui:flex ui:items-center ui:justify-center ui:text-xl ui:no-underline ui:text-white/70 hover:ui:text-white hover:ui:bg-white/10 ui:transition-all ui:mx-auto"
+                aria-current={l.active ? "page" : undefined}
+                className={`ui:w-10 ui:h-10 ui:rounded-lg ui:flex ui:items-center ui:justify-center ui:text-xl ui:no-underline hover:ui:text-white hover:ui:bg-white/10 ui:transition-all ui:mx-auto ${l.active ? "ui:bg-white/15 ui:text-white" : "ui:text-white/70"}`}
                 title={l.label}
               >
                 {l.icon || l.label[0]}
-              </a>
+              </Link>
             ))}
           </nav>
 
@@ -140,10 +150,10 @@ export function AdminShell({
           <header className="ui:h-14 ui:flex ui:items-center ui:justify-between ui:px-6 ui:sticky ui:top-0 ui:z-40 lp-header">
             <div className="ui:flex ui:items-center ui:gap-4 ui:flex-1">
               <div className="ui:flex ui:items-center ui:gap-3 ui:mr-4">
-                <span className="ui:font-semibold ui:text-lg">{appName}</span>
+                {titleSlot ?? <span className="ui:font-semibold ui:text-lg">{appName}</span>}
               </div>
 
-              <SearchInput onChange={onSearch} />
+              {onSearch && <SearchInput onChange={onSearch} />}
             </div>
             <div className="ui:flex ui:items-center ui:gap-3">
               {rightSlot}
@@ -151,7 +161,7 @@ export function AdminShell({
           </header>
 
           {/* Content Body (with optional local sidebar) */}
-          <div className="ui:flex-1 ui:flex ui:overflow-hidden w-full">
+          <div className="ui:flex-1 ui:flex ui:overflow-hidden ui:w-full">
             {/* Local Sidebar */}
             {sideNav.length > 0 && (
               <aside
@@ -163,16 +173,17 @@ export function AdminShell({
               >
                 <nav className="ui:p-4 ui:space-y-1">
                   {sideNav.map((l) => (
-                    <a
+                    <Link
                       key={l.href}
                       href={l.href}
-                      className="ui:flex ui:items-center ui:gap-3 ui:px-3 ui:py-2 ui:rounded-md ui:text-sm ui:font-medium ui:text-[var(--lp-nav-fg)] hover:ui:bg-[var(--lp-nav-hover)] hover:ui:text-[var(--lp-fg)] ui:no-underline ui:transition-colors"
+                      aria-current={l.active ? "page" : undefined}
+                      className={`ui:flex ui:items-center ui:gap-3 ui:px-3 ui:py-2 ui:rounded-md ui:text-sm ui:font-medium hover:ui:bg-[var(--lp-nav-hover)] hover:ui:text-[var(--lp-fg)] ui:no-underline ui:transition-colors ${l.active ? "ui:bg-[var(--lp-nav-hover)] ui:text-[var(--lp-fg)]" : "ui:text-[var(--lp-nav-fg)]"}`}
                     >
                       {l.icon && (
                         <span className="ui:text-lg">{l.icon}</span>
                       )}
                       {l.label}
-                    </a>
+                    </Link>
                   ))}
                 </nav>
               </aside>
@@ -188,6 +199,5 @@ export function AdminShell({
           </div>
         </div>
       </div>
-    </RequireAuth>
   );
 }

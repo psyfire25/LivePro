@@ -22,7 +22,7 @@ export { TabsContent } from "./components/ui/tabs";
 export { TabsList } from "./components/ui/tabs";
 export { TabsTrigger } from "./components/ui/tabs";
 export { AdminShell } from "./components/ui/admin-shell";
-export { AppShell } from "./components/ui/app-shell";
+export type { NavItem, LinkComponent } from "./components/ui/admin-shell";
 
 // Toast System
 export { Toast } from "./components/ui/toast";

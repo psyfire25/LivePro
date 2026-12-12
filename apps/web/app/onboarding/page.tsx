@@ -1,167 +1,75 @@
 "use client";
-import { useMemo, useState } from "react";
-import { Gradient, Tile, Button, Stepper } from "@repo/ui";
-import { createEvent, createWorkspace } from "@/src/lib/api";
-import { Reveal } from "@repo/motion";
-import Link from "next/link";
 
-type ModuleKey = "production" | "staffing" | "talent" | "finance" | "docs";
+import { MODULES, type ModuleName } from "@livepro/core";
+import { Button, Input } from "@repo/ui";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { ErrorNote, Field, PageHeader } from "@/components/page";
+import { useApi } from "@/lib/api";
 
-const appConfig = {
-  production: process.env.NEXT_PUBLIC_PRODUCTION_URL || 'http://localhost:3010',
-  talent: process.env.NEXT_PUBLIC_TALENT_URL || 'http://localhost:3020',
-  staffing: process.env.NEXT_PUBLIC_STAFFING_URL || 'http://localhost:3030',
-  finance: process.env.NEXT_PUBLIC_FINANCE_URL || 'http://localhost:3040',
-  docs: process.env.NEXT_PUBLIC_DOCS_URL || 'http://localhost:3000',
-};
+export default function OnboardingPage() {
+  const api = useApi();
+  const router = useRouter();
+  const [name, setName] = useState("");
+  const [modules, setModules] = useState<ModuleName[]>(["PRODUCTION", "STAFFING"]);
+  const [error, setError] = useState<string>();
+  const [saving, setSaving] = useState(false);
 
-const MODULES: { key: ModuleKey; name: string; description: string; devUrl: string }[] = [
-  { key: "production", name: "LivePro:Production", description: "Plan and run live events: stages, tasks, and detailed schedules.", devUrl: appConfig.production },
-  { key: "staffing", name: "LivePro:Staffing", description: "Crew assignment, roles, and availability.", devUrl: appConfig.staffing },
-  { key: "talent", name: "LivePro:Talent", description: "Artist/talent coordination and logistics.", devUrl: appConfig.talent },
-  { key: "finance", name: "LivePro:Finance", description: "Budgets, suppliers, and settlements.", devUrl: appConfig.finance },
-  { key: "docs", name: "Developer Docs", description: "API documentation and references.", devUrl: appConfig.docs },
-];
+  const toggle = (m: ModuleName) =>
+    setModules((cur) => (cur.includes(m) ? cur.filter((x) => x !== m) : [...cur, m]));
 
-export default function Onboarding() {
-  const [step, setStep] = useState(1);
-  const [workspace, setWorkspace] = useState("");
-  const [email, setEmail] = useState("");
-  const [selected, setSelected] = useState<Record<ModuleKey, boolean>>({
-    production: true,
-    staffing: false,
-    talent: false,
-    finance: false,
-    docs: false,
-  });
-
-  const selectedList = useMemo(() => MODULES.filter(m => selected[m.key]), [selected]);
-  const [createdEventId, setCreatedEventId] = useState<string | null>(null);
-  const [provisioning, setProvisioning] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  function toggleModule(key: ModuleKey) {
-    setSelected(prev => ({ ...prev, [key]: !prev[key] }));
-  }
-
-  function next() {
-    setStep(s => Math.min(3, s + 1));
-  }
-  function back() {
-    setStep(s => Math.max(1, s - 1));
-  }
-
-  async function finish() {
-    setError(null);
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!name.trim()) return setError("Give your workspace a name.");
+    if (modules.length === 0) return setError("Pick at least one module.");
+    setSaving(true);
+    setError(undefined);
     try {
-      // Create the workspace (caller becomes DIRECTOR) and remember its id for the other apps
-      setProvisioning(true);
-      const ws = await createWorkspace(workspace.trim() || "My workspace");
-      localStorage.setItem("livepro.workspace", ws.id);
-      localStorage.setItem("livepro.email", email.trim());
-      localStorage.setItem("livepro.modules", JSON.stringify(selected));
-
-      // Provision a starter Event if Production is selected
-      if (selected.production) {
-        const now = new Date();
-        const start = new Date(now.getTime() + 60 * 60 * 1000); // +1h
-        const end = new Date(start.getTime() + 3 * 60 * 60 * 1000); // +3h
-        const name = workspace?.trim() ? `${workspace} Launch Event` : "New Event";
-        const ev = await createEvent({
-          name,
-          type: "CONFERENCE",
-          startAt: start.toISOString(),
-          endAt: end.toISOString(),
-          location: "TBD",
-          workspaceId: ws.id,
-        });
-        setCreatedEventId(ev.id);
-      }
-    } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "Failed to provision resources");
-    } finally {
-      setProvisioning(false);
-      setStep(3);
+      const ws = await api.workspaces.create(name.trim(), modules);
+      router.push(`/w/${ws.id}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not create the workspace.");
+      setSaving(false);
     }
   }
 
   return (
-    <main className="relative max-w-5xl mx-auto p-8 space-y-8 lp-prose">
-      <Gradient conic className="inset-[-25%] opacity-30" />
+    <main className="mx-auto max-w-2xl px-6 py-16">
+      <PageHeader
+        title="Set up your workspace"
+        subtitle="A workspace is your company or venue. You'll be its director, and can invite your team later."
+      />
+      <ErrorNote error={error} />
+      <form onSubmit={submit} className="space-y-6">
+        <Field label="Workspace name">
+          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Hoxton Live" autoFocus />
+        </Field>
 
-      <header className="relative z-10">
-        <Reveal variant="fade-up">
-          <h1>Welcome to LivePro</h1>
-          <p className="mt-1">Let’s set up your workspace and pick the modules you need.</p>
-        </Reveal>
-      </header>
-
-      <nav className="relative z-10">
-        <Stepper steps={["Modules", "Workspace", "Launch"]} current={step} />
-      </nav>
-
-      {step === 1 && (
-        <section className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {MODULES.map(m => (
-            <Tile
-              key={m.key}
-              onClick={() => toggleModule(m.key)}
-              title={m.name}
-              subtitle={m.description}
-              selected={!!selected[m.key]}
-            />
-          ))}
-          <div className="col-span-full flex justify-between items-center mt-2">
-            <span className="text-xs opacity-70">Choose one or more modules</span>
-            <div className="flex gap-2">
-              <Button onClick={next}>Continue</Button>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {step === 2 && (
-        <section className="relative z-10 space-y-4">
-          <div>
-            <label className="block text-sm font-medium mb-1">Workspace Name</label>
-            <input className="border rounded p-2 w-full" placeholder="e.g. Acme Events" value={workspace} onChange={e => setWorkspace(e.target.value)} />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-1">Your Email</label>
-            <input className="border rounded p-2 w-full" placeholder="you@example.com" value={email} onChange={e => setEmail(e.target.value)} />
-          </div>
-          <div className="flex justify-between">
-            <button className="border rounded px-3 py-2" onClick={back}>Back</button>
-            <button className="border rounded px-3 py-2" onClick={finish} disabled={!workspace.trim()}>Finish</button>
-          </div>
-        </section>
-      )}
-
-      {step === 3 && (
-        <section className="relative z-10 space-y-4">
-          <h2 className="text-xl font-semibold">You’re all set{workspace ? `, ${workspace}` : ""}!</h2>
-          <p className="opacity-80">Launch the modules you selected below. You can open them in new tabs and start working immediately.</p>
-          {provisioning && <p className="text-sm">Provisioning your starter event…</p>}
-          {error && <p className="text-sm text-red-600">{error}</p>}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {selectedList.map(m => {
-              const href = m.key === "production" && createdEventId
-                ? `${m.devUrl}/events/${createdEventId}?w=${encodeURIComponent(workspace)}`
-                : `${m.devUrl}/?w=${encodeURIComponent(workspace)}`;
+        <fieldset>
+          <legend className="mb-2 text-sm font-medium opacity-80">What do you need?</legend>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {MODULES.map((m) => {
+              const on = modules.includes(m.key);
               return (
-                <a key={m.key} className="lp-card ui:rounded" href={href} target="_blank" rel="noreferrer">
-                  <div className="font-medium">{m.name}</div>
-                  <div className="text-sm opacity-70">{m.devUrl}</div>
-                </a>
+                <button
+                  type="button"
+                  key={m.key}
+                  onClick={() => toggle(m.key)}
+                  aria-pressed={on}
+                  className={`lp-card text-left transition ${on ? "ring-2 ring-[var(--lp-fg)]" : "opacity-70"}`}
+                >
+                  <div className="font-medium">{m.label}</div>
+                  <div className="mt-1 text-xs opacity-70">{m.description}</div>
+                </button>
               );
             })}
           </div>
-          <div className="flex gap-2 pt-2">
-            <Link className="underline" href="/">Return home</Link>
-            <Link className="underline" href="/onboarding">Restart onboarding</Link>
-          </div>
-        </section>
-      )}
+        </fieldset>
+
+        <Button type="submit" disabled={saving}>
+          {saving ? "Creating…" : "Create workspace"}
+        </Button>
+      </form>
     </main>
   );
 }
