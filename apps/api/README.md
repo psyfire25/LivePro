@@ -25,6 +25,7 @@ mobile apps both talk to it through `@livepro/core`.
 | stages, tasks, schedule | nested under `/events/:eventId` |
 | staffing | roster, shifts, staffing requests |
 | notifications | in-app notifications, web push and a socket.io gateway |
+| traders | under `/workspaces/:workspaceId/traders`, needs the TRADERS module: settings (currency), menu categories and items with recipes, stock and stock movements, orders (create, idempotent `orders/sync`, kitchen status) and `reports/sales` |
 
 ## Develop
 

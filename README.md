@@ -2,8 +2,8 @@
 
 Software for running live events. One workspace covers production (events,
 stages, run of show, tasks), staffing (crew, shifts, requests), talent, finance
-and, soon, traders (point of sale and stock for the businesses trading at an
-event). It runs on the web and on iOS and Android.
+and traders (point of sale, kitchen display, stock and sales reports for the
+food and drink businesses trading at events). It runs on the web and on iOS and Android.
 
 ## What's in the repo
 
@@ -11,7 +11,7 @@ event). It runs on the web and on iOS and Android.
 apps/
   api/      NestJS 11 + Prisma 7 + Postgres. The only backend; owns all data and permissions.
   web/      Next.js 16 app: landing page, onboarding and every module, scoped per workspace.
-  mobile/   Expo (SDK 58) app for crew on the move: shifts, events, run of show, tasks.
+  mobile/   Expo (SDK 58) app: shifts, events, run of show, tasks, and an offline till and kitchen screen for traders.
 packages/
   core/     Typed API client and shared types, used by web and mobile.
   ui/       Shared React components and the light/dark theme tokens (--lp-*).

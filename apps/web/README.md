@@ -15,7 +15,11 @@ onboarding and every module.
 | `/w/[workspaceId]/production` | Events → event (stages, tasks, run of show) → timeline |
 | `/w/[workspaceId]/staffing` | Roster, shifts, staffing requests |
 | `/w/[workspaceId]/talent`, `/finance` | Previews (not saved yet) |
-| `/w/[workspaceId]/traders` | Placeholder until Traders moves in |
+| `/w/[workspaceId]/traders` | Till (orders queue offline in the browser and sync when back online) |
+| `/w/[workspaceId]/traders/kitchen` | Kitchen display: new → preparing → ready, polls every 5 s |
+| `/w/[workspaceId]/traders/stock` | Stock levels, restock/waste/adjust (Lead+), add items (Manager+) |
+| `/w/[workspaceId]/traders/menu` | Categories, items, prices, allergens and recipes (Manager+) |
+| `/w/[workspaceId]/traders/reports` | Takings, payment mix, top sellers and an hourly/daily chart (Manager+) |
 
 `proxy.ts` requires a session for everything except `/`, `/sign-in` and
 `/sign-up`. The nav only shows the workspace's modules, and buttons are hidden

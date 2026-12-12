@@ -1,7 +1,8 @@
 # LivePro mobile
 
 Expo (SDK 58) app for crew and managers on the move: your shifts, upcoming
-events, the run of show and ticking off tasks. It talks to the same NestJS API
+events, the run of show and ticking off tasks; and for traders, a till and a
+kitchen screen. It talks to the same NestJS API
 as the web app through `@livepro/core`.
 
 ## Run it
@@ -20,17 +21,29 @@ pnpm -F mobile dev           # then press i (iOS simulator), a (Android) or scan
   falls back to an `exp://` URL; for a dev build run `npx expo prebuild` once
   so the Clerk config plugin registers the native callback.
 
+## Traders till
+
+- Orders go into an outbox stored in SQLite (`expo-sqlite/kv-store`) before
+  they are sent, so a sale is never lost to a bad signal. The queue is retried
+  when the app comes back to the front and every 15 seconds; the till shows how
+  many orders are waiting.
+- Order ids are UUIDs made on the phone, and the API's `orders/sync` is
+  idempotent, so a retry never creates a second order.
+- The queue belongs to the device, per workspace, not to the signed-in person:
+  if staff swap on a shared phone, waiting orders are sent under whoever is
+  signed in when the signal returns.
+- Menus, stock and reports are edited on the web.
+
 ## Checks
 
 ```bash
 pnpm -F mobile check-types
 pnpm -F mobile test
-pnpm -F mobile export --platform android --platform ios   # full Metro bundle
+pnpm -F mobile export   # full Metro bundle for Android and iOS
 ```
 
 ## Next
 
 - Push notifications for new shifts (expo-notifications + an API endpoint to
   store device tokens).
-- Traders point-of-sale screens once Traders moves into the API (Phase 2).
 - EAS Build/Submit config when you are ready for TestFlight and Play testing.
