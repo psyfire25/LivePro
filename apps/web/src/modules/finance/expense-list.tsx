@@ -33,31 +33,31 @@ export function ExpenseList({ expenses }: ExpenseListProps) {
 
     if (expenses.length === 0) {
         return (
-            <div className="ui:text-center ui:py-12 ui:text-gray-500">
-                <p className="ui:text-lg">No expenses recorded yet</p>
-                <p className="ui:text-sm ui:mt-2">Click &quot;Add Expense&quot; to get started</p>
+            <div className="text-center py-12 text-gray-500">
+                <p className="text-lg">No expenses recorded yet</p>
+                <p className="text-sm mt-2">Click &quot;Add Expense&quot; to get started</p>
             </div>
         );
     }
 
     return (
-        <div className="ui:overflow-x-auto">
-            <table className="ui:w-full ui:border-collapse">
+        <div className="overflow-x-auto">
+            <table className="w-full border-collapse">
                 <thead>
-                    <tr className="ui:border-b ui:border-black/10 dark:ui:border-white/10">
-                        <th className="ui:text-left ui:p-3 ui:text-sm ui:font-medium ui:text-gray-500">
+                    <tr className="border-b border-black/10 dark:border-white/10">
+                        <th className="text-left p-3 text-sm font-medium text-gray-500">
                             Category
                         </th>
-                        <th className="ui:text-left ui:p-3 ui:text-sm ui:font-medium ui:text-gray-500">
+                        <th className="text-left p-3 text-sm font-medium text-gray-500">
                             Vendor
                         </th>
-                        <th className="ui:text-left ui:p-3 ui:text-sm ui:font-medium ui:text-gray-500">
+                        <th className="text-left p-3 text-sm font-medium text-gray-500">
                             Description
                         </th>
-                        <th className="ui:text-right ui:p-3 ui:text-sm ui:font-medium ui:text-gray-500">
+                        <th className="text-right p-3 text-sm font-medium text-gray-500">
                             Amount
                         </th>
-                        <th className="ui:text-left ui:p-3 ui:text-sm ui:font-medium ui:text-gray-500">
+                        <th className="text-left p-3 text-sm font-medium text-gray-500">
                             Date
                         </th>
                     </tr>
@@ -66,21 +66,21 @@ export function ExpenseList({ expenses }: ExpenseListProps) {
                     {expenses.map((expense) => (
                         <tr
                             key={expense.id}
-                            className="ui:border-b ui:border-black/5 dark:ui:border-white/5 hover:ui:bg-black/5 dark:hover:ui:bg-white/5"
+                            className="border-b border-black/5 dark:border-white/5 hover:bg-black/5 dark:hover:bg-white/5"
                         >
-                            <td className="ui:p-3">
-                                <span className="ui:inline-block ui:px-2 ui:py-1 ui:text-xs ui:font-medium ui:rounded-full ui:bg-black/10 dark:ui:bg-white/10">
+                            <td className="p-3">
+                                <span className="inline-block px-2 py-1 text-xs font-medium rounded-full bg-black/10 dark:bg-white/10">
                                     {categoryLabels[expense.category] || expense.category}
                                 </span>
                             </td>
-                            <td className="ui:p-3 ui:font-medium">{expense.vendor}</td>
-                            <td className="ui:p-3 ui:text-sm ui:text-gray-600 dark:ui:text-gray-400">
+                            <td className="p-3 font-medium">{expense.vendor}</td>
+                            <td className="p-3 text-sm text-gray-600 dark:text-gray-400">
                                 {expense.description}
                             </td>
-                            <td className="ui:p-3 ui:text-right ui:font-semibold">
+                            <td className="p-3 text-right font-semibold">
                                 {formatCurrency(expense.amount)}
                             </td>
-                            <td className="ui:p-3 ui:text-sm ui:text-gray-600 dark:ui:text-gray-400">
+                            <td className="p-3 text-sm text-gray-600 dark:text-gray-400">
                                 {formatDate(expense.date)}
                             </td>
                         </tr>

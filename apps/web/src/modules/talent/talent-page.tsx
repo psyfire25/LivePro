@@ -258,17 +258,17 @@ export function TalentPreview() {
   // Manager Dashboard
   if (userRole === 'manager' && viewMode === 'manager-dashboard') {
     return (
-      <div className="ui:space-y-8">
+      <div className="space-y-8">
         <Gradient />
 
-        <div className="ui:flex ui:items-center ui:justify-between">
+        <div className="flex items-center justify-between">
           <div>
-            <h1 className="ui:text-3xl ui:font-bold">Talent Management</h1>
-            <p className="ui:text-gray-600 dark:ui:text-gray-400 ui:mt-1">
+            <h1 className="text-3xl font-bold">Talent Management</h1>
+            <p className="text-gray-600 dark:text-gray-400 mt-1">
               Manage artists, bookings, and contracts
             </p>
           </div>
-          <div className="ui:flex ui:gap-3">
+          <div className="flex gap-3">
             <Button variant="outline" onClick={() => setUserRole('talent')}>
               Switch to Talent View
             </Button>
@@ -276,7 +276,7 @@ export function TalentPreview() {
           </div>
         </div>
 
-        <div className="ui:grid ui:gap-6 md:ui:grid-cols-2 lg:ui:grid-cols-4">
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           <Tile title="Active Talent" subtitle={`${talents.length} profiles`} selected />
           <Tile title="Upcoming Bookings" subtitle={`${bookings.length} scheduled`} />
           <Tile title="Active Contracts" subtitle={`${contracts.length} in progress`} />
@@ -284,20 +284,20 @@ export function TalentPreview() {
         </div>
 
         <section className="lp-card">
-          <div className="ui:flex ui:items-center ui:justify-between ui:mb-6">
-            <h2 className="ui:text-xl ui:font-semibold">Talent Roster</h2>
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-xl font-semibold">Talent Roster</h2>
           </div>
           <TalentList talents={filteredTalents} onEdit={() => { }} onMessage={() => { }} onBook={() => { }} />
         </section>
 
-        <div className="ui:grid ui:gap-6 lg:ui:grid-cols-2">
+        <div className="grid gap-6 lg:grid-cols-2">
           <section className="lp-card">
-            <h2 className="ui:text-xl ui:font-semibold ui:mb-6">Upcoming Bookings</h2>
+            <h2 className="text-xl font-semibold mb-6">Upcoming Bookings</h2>
             <BookingCalendar bookings={bookings} />
           </section>
 
           <section className="lp-card">
-            <h2 className="ui:text-xl ui:font-semibold ui:mb-6">Active Contracts</h2>
+            <h2 className="text-xl font-semibold mb-6">Active Contracts</h2>
             <ContractList contracts={contracts} />
           </section>
         </div>
@@ -319,7 +319,7 @@ export function TalentPreview() {
   if (viewMode === 'schedule') {
     return (
       <div>
-        <Button variant="outline" onClick={() => setViewMode('talent-dashboard')} className="ui:mb-6">
+        <Button variant="outline" onClick={() => setViewMode('talent-dashboard')} className="mb-6">
           ← Back to Dashboard
         </Button>
         <TalentScheduleView bookings={talentBookings} />
@@ -330,7 +330,7 @@ export function TalentPreview() {
   if (viewMode === 'messages') {
     return (
       <div>
-        <Button variant="outline" onClick={() => setViewMode('talent-dashboard')} className="ui:mb-6">
+        <Button variant="outline" onClick={() => setViewMode('talent-dashboard')} className="mb-6">
           ← Back to Dashboard
         </Button>
         <TalentMessages threads={mockThreads} />
@@ -341,7 +341,7 @@ export function TalentPreview() {
   if (viewMode === 'requirements') {
     return (
       <div>
-        <Button variant="outline" onClick={() => setViewMode('talent-dashboard')} className="ui:mb-6">
+        <Button variant="outline" onClick={() => setViewMode('talent-dashboard')} className="mb-6">
           ← Back to Dashboard
         </Button>
         <TalentRequirements requirements={mockRequirements} />
@@ -352,7 +352,7 @@ export function TalentPreview() {
   // Talent Dashboard (default)
   return (
     <div>
-      <div className="ui:flex ui:justify-end ui:mb-4">
+      <div className="flex justify-end mb-4">
         <Button variant="outline" onClick={() => setUserRole('manager')}>
           Switch to Manager View
         </Button>

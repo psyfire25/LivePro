@@ -58,4 +58,17 @@ describe("hasMinRole", () => {
     expect(hasMinRole("STAFF", "LEAD")).toBe(false);
     expect(hasMinRole(undefined, "STAFF")).toBe(false);
   });
+
+  it("scopes traders calls to the workspace", async () => {
+    const f = fakeFetch(200, { results: [{ id: "o1", status: "created", number: 7 }] });
+    const api = createApiClient({ baseUrl: "http://api", getToken: async () => "t", fetch: f });
+    const t = api.traders("w/1");
+    expect(await t.syncOrders([])).toEqual([{ id: "o1", status: "created", number: 7 }]);
+    await t.orders({ status: ["OPEN", "PREPARING"], limit: 20 });
+    const urls = f.mock.calls.map((c) => (c as unknown as [string])[0]);
+    expect(urls).toEqual([
+      "http://api/workspaces/w%2F1/traders/orders/sync",
+      "http://api/workspaces/w%2F1/traders/orders?status=OPEN%2CPREPARING&limit=20",
+    ]);
+  });
 });

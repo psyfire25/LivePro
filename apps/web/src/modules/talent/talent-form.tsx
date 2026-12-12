@@ -42,9 +42,9 @@ export function TalentForm({ isOpen, onClose, onSubmit, initialData }: TalentFor
 
     return (
         <Modal isOpen={isOpen} onClose={onClose} title={initialData ? "Edit Talent" : "Add New Talent"}>
-            <form onSubmit={handleSubmit} className="ui:space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                    <label className="ui:block ui:text-sm ui:font-medium ui:mb-1">
+                    <label className="block text-sm font-medium mb-1">
                         Name *
                     </label>
                     <input
@@ -52,13 +52,13 @@ export function TalentForm({ isOpen, onClose, onSubmit, initialData }: TalentFor
                         required
                         value={formData.name}
                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                        className="ui:w-full ui:px-3 ui:py-2 ui:border ui:border-gray-300 dark:ui:border-gray-700 ui:rounded-md ui:bg-white dark:ui:bg-gray-900 focus:ui:outline-none focus:ui:ring-2 focus:ui:ring-purple-500"
+                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-md bg-white dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500"
                     />
                 </div>
 
-                <div className="ui:grid ui:grid-cols-2 ui:gap-4">
+                <div className="grid grid-cols-2 gap-4">
                     <div>
-                        <label className="ui:block ui:text-sm ui:font-medium ui:mb-1">
+                        <label className="block text-sm font-medium mb-1">
                             Email *
                         </label>
                         <input
@@ -66,24 +66,24 @@ export function TalentForm({ isOpen, onClose, onSubmit, initialData }: TalentFor
                             required
                             value={formData.email}
                             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                            className="ui:w-full ui:px-3 ui:py-2 ui:border ui:border-gray-300 dark:ui:border-gray-700 ui:rounded-md ui:bg-white dark:ui:bg-gray-900 focus:ui:outline-none focus:ui:ring-2 focus:ui:ring-purple-500"
+                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-md bg-white dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500"
                         />
                     </div>
                     <div>
-                        <label className="ui:block ui:text-sm ui:font-medium ui:mb-1">
+                        <label className="block text-sm font-medium mb-1">
                             Phone
                         </label>
                         <input
                             type="tel"
                             value={formData.phone}
                             onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                            className="ui:w-full ui:px-3 ui:py-2 ui:border ui:border-gray-300 dark:ui:border-gray-700 ui:rounded-md ui:bg-white dark:ui:bg-gray-900 focus:ui:outline-none focus:ui:ring-2 focus:ui:ring-purple-500"
+                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-md bg-white dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500"
                         />
                     </div>
                 </div>
 
                 <div>
-                    <label className="ui:block ui:text-sm ui:font-medium ui:mb-1">
+                    <label className="block text-sm font-medium mb-1">
                         Specialty *
                     </label>
                     <input
@@ -92,12 +92,12 @@ export function TalentForm({ isOpen, onClose, onSubmit, initialData }: TalentFor
                         placeholder="e.g., DJ, Vocalist, Guitarist"
                         value={formData.specialty}
                         onChange={(e) => setFormData({ ...formData, specialty: e.target.value })}
-                        className="ui:w-full ui:px-3 ui:py-2 ui:border ui:border-gray-300 dark:ui:border-gray-700 ui:rounded-md ui:bg-white dark:ui:bg-gray-900 focus:ui:outline-none focus:ui:ring-2 focus:ui:ring-purple-500"
+                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-md bg-white dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500"
                     />
                 </div>
 
                 <div>
-                    <label className="ui:block ui:text-sm ui:font-medium ui:mb-1">
+                    <label className="block text-sm font-medium mb-1">
                         Bio *
                     </label>
                     <textarea
@@ -105,12 +105,12 @@ export function TalentForm({ isOpen, onClose, onSubmit, initialData }: TalentFor
                         rows={3}
                         value={formData.bio}
                         onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
-                        className="ui:w-full ui:px-3 ui:py-2 ui:border ui:border-gray-300 dark:ui:border-gray-700 ui:rounded-md ui:bg-white dark:ui:bg-gray-900 focus:ui:outline-none focus:ui:ring-2 focus:ui:ring-purple-500"
+                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-md bg-white dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500"
                     />
                 </div>
 
                 <div>
-                    <label className="ui:block ui:text-sm ui:font-medium ui:mb-1">
+                    <label className="block text-sm font-medium mb-1">
                         Skills (comma-separated)
                     </label>
                     <input
@@ -118,12 +118,12 @@ export function TalentForm({ isOpen, onClose, onSubmit, initialData }: TalentFor
                         placeholder="e.g., House Music, Techno, Live Mixing"
                         value={formData.skills}
                         onChange={(e) => setFormData({ ...formData, skills: e.target.value })}
-                        className="ui:w-full ui:px-3 ui:py-2 ui:border ui:border-gray-300 dark:ui:border-gray-700 ui:rounded-md ui:bg-white dark:ui:bg-gray-900 focus:ui:outline-none focus:ui:ring-2 focus:ui:ring-purple-500"
+                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-md bg-white dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500"
                     />
                 </div>
 
                 <div>
-                    <label className="ui:block ui:text-sm ui:font-medium ui:mb-1">
+                    <label className="block text-sm font-medium mb-1">
                         Hourly Rate ($)
                     </label>
                     <input
@@ -132,21 +132,21 @@ export function TalentForm({ isOpen, onClose, onSubmit, initialData }: TalentFor
                         step="0.01"
                         value={formData.hourlyRate}
                         onChange={(e) => setFormData({ ...formData, hourlyRate: e.target.value })}
-                        className="ui:w-full ui:px-3 ui:py-2 ui:border ui:border-gray-300 dark:ui:border-gray-700 ui:rounded-md ui:bg-white dark:ui:bg-gray-900 focus:ui:outline-none focus:ui:ring-2 focus:ui:ring-purple-500"
+                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-md bg-white dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500"
                     />
                 </div>
 
-                <div className="ui:flex ui:gap-3 ui:pt-4">
+                <div className="flex gap-3 pt-4">
                     <button
                         type="button"
                         onClick={onClose}
-                        className="ui:flex-1 ui:px-4 ui:py-2 ui:border ui:border-gray-300 dark:ui:border-gray-700 ui:rounded-md hover:ui:bg-gray-50 dark:hover:ui:bg-gray-800 ui:transition-colors"
+                        className="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-md hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
                     >
                         Cancel
                     </button>
                     <button
                         type="submit"
-                        className="ui:flex-1 ui:px-4 ui:py-2 ui:bg-purple-600 hover:ui:bg-purple-700 ui:text-white ui:rounded-md ui:transition-colors"
+                        className="flex-1 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-md transition-colors"
                     >
                         {initialData ? "Update" : "Add"} Talent
                     </button>

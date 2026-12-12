@@ -14,17 +14,17 @@ export function TalentScheduleView({ bookings }: TalentScheduleViewProps) {
     );
 
     return (
-        <div className="ui:space-y-6">
-            <div className="ui:flex ui:items-center ui:justify-between">
+        <div className="space-y-6">
+            <div className="flex items-center justify-between">
                 <div>
-                    <h2 className="ui:text-3xl ui:font-bold">My Schedule</h2>
-                    <p className="ui:text-gray-600 dark:ui:text-gray-400 ui:mt-1">
+                    <h2 className="text-3xl font-bold">My Schedule</h2>
+                    <p className="text-gray-600 dark:text-gray-400 mt-1">
                         Your confirmed bookings and events
                     </p>
                 </div>
-                <div className="ui:text-right">
-                    <p className="ui:text-sm ui:text-gray-500 dark:ui:text-gray-400">Total Events</p>
-                    <p className="ui:text-3xl ui:font-bold ui:bg-gradient-to-r ui:from-purple-600 ui:to-pink-600 ui:bg-clip-text ui:text-transparent">
+                <div className="text-right">
+                    <p className="text-sm text-gray-500 dark:text-gray-400">Total Events</p>
+                    <p className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
                         {confirmedBookings.length}
                     </p>
                 </div>

@@ -12,33 +12,33 @@ interface TalentListProps {
 export function TalentList({ talents, onEdit, onMessage, onBook }: TalentListProps) {
     if (talents.length === 0) {
         return (
-            <div className="ui:text-center ui:py-12 ui:text-gray-500">
+            <div className="text-center py-12 text-gray-500">
                 <p>No talent profiles found. Add your first talent to get started.</p>
             </div>
         );
     }
 
     return (
-        <div className="ui:grid ui:gap-4 md:ui:grid-cols-2 lg:ui:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {talents.map((talent) => (
                 <div
                     key={talent.id}
-                    className="lp-card ui:p-6 ui:space-y-4 hover:ui:shadow-lg ui:transition-shadow"
+                    className="lp-card p-6 space-y-4 hover:shadow-lg transition-shadow"
                 >
-                    <div className="ui:flex ui:items-start ui:gap-4">
-                        <div className="ui:w-16 ui:h-16 ui:rounded-full ui:bg-gradient-to-br ui:from-purple-500 ui:to-pink-500 ui:flex-shrink-0 ui:flex ui:items-center ui:justify-center ui:text-white ui:text-2xl ui:font-bold">
+                    <div className="flex items-start gap-4">
+                        <div className="w-16 h-16 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex-shrink-0 flex items-center justify-center text-white text-2xl font-bold">
                             {talent.name.charAt(0)}
                         </div>
-                        <div className="ui:flex-1 ui:min-w-0">
-                            <h3 className="ui:font-semibold ui:text-lg ui:truncate">{talent.name}</h3>
-                            <p className="ui:text-sm ui:text-gray-600 dark:ui:text-gray-400">{talent.specialty}</p>
-                            <div className="ui:mt-2">
+                        <div className="flex-1 min-w-0">
+                            <h3 className="font-semibold text-lg truncate">{talent.name}</h3>
+                            <p className="text-sm text-gray-600 dark:text-gray-400">{talent.specialty}</p>
+                            <div className="mt-2">
                                 <span
-                                    className={`ui:inline-flex ui:items-center ui:px-2 ui:py-1 ui:rounded-full ui:text-xs ui:font-medium ${talent.status === 'available'
-                                            ? 'ui:bg-green-100 ui:text-green-800 dark:ui:bg-green-900/30 dark:ui:text-green-400'
+                                    className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${talent.status === 'available'
+                                            ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
                                             : talent.status === 'booked'
-                                                ? 'ui:bg-blue-100 ui:text-blue-800 dark:ui:bg-blue-900/30 dark:ui:text-blue-400'
-                                                : 'ui:bg-gray-100 ui:text-gray-800 dark:ui:bg-gray-800 dark:ui:text-gray-400'
+                                                ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400'
+                                                : 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-400'
                                         }`}
                                 >
                                     {talent.status.charAt(0).toUpperCase() + talent.status.slice(1)}
@@ -47,35 +47,35 @@ export function TalentList({ talents, onEdit, onMessage, onBook }: TalentListPro
                         </div>
                     </div>
 
-                    <div className="ui:space-y-2 ui:text-sm">
-                        <p className="ui:text-gray-600 dark:ui:text-gray-400 ui:line-clamp-2">{talent.bio}</p>
-                        <div className="ui:flex ui:flex-wrap ui:gap-1">
+                    <div className="space-y-2 text-sm">
+                        <p className="text-gray-600 dark:text-gray-400 line-clamp-2">{talent.bio}</p>
+                        <div className="flex flex-wrap gap-1">
                             {talent.skills.slice(0, 3).map((skill, idx) => (
                                 <span
                                     key={idx}
-                                    className="ui:px-2 ui:py-0.5 ui:bg-gray-100 dark:ui:bg-gray-800 ui:rounded ui:text-xs"
+                                    className="px-2 py-0.5 bg-gray-100 dark:bg-gray-800 rounded text-xs"
                                 >
                                     {skill}
                                 </span>
                             ))}
                             {talent.skills.length > 3 && (
-                                <span className="ui:px-2 ui:py-0.5 ui:text-xs ui:text-gray-500">
+                                <span className="px-2 py-0.5 text-xs text-gray-500">
                                     +{talent.skills.length - 3} more
                                 </span>
                             )}
                         </div>
                         {talent.hourlyRate && (
-                            <p className="ui:font-semibold ui:text-purple-600 dark:ui:text-purple-400">
+                            <p className="font-semibold text-purple-600 dark:text-purple-400">
                                 ${talent.hourlyRate}/hr
                             </p>
                         )}
                     </div>
 
-                    <div className="ui:flex ui:gap-2 ui:pt-2 ui:border-t ui:border-gray-200 dark:ui:border-gray-700">
+                    <div className="flex gap-2 pt-2 border-t border-gray-200 dark:border-gray-700">
                         {onEdit && (
                             <button
                                 onClick={() => onEdit(talent)}
-                                className="ui:flex-1 ui:px-3 ui:py-1.5 ui:bg-gray-100 dark:ui:bg-gray-800 hover:ui:bg-gray-200 dark:hover:ui:bg-gray-700 ui:rounded-md ui:text-sm ui:font-medium ui:transition-colors"
+                                className="flex-1 px-3 py-1.5 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-md text-sm font-medium transition-colors"
                             >
                                 Edit
                             </button>
@@ -83,7 +83,7 @@ export function TalentList({ talents, onEdit, onMessage, onBook }: TalentListPro
                         {onMessage && (
                             <button
                                 onClick={() => onMessage(talent)}
-                                className="ui:flex-1 ui:px-3 ui:py-1.5 ui:bg-purple-100 dark:ui:bg-purple-900/30 hover:ui:bg-purple-200 dark:hover:ui:bg-purple-900/50 ui:text-purple-700 dark:ui:text-purple-300 ui:rounded-md ui:text-sm ui:font-medium ui:transition-colors"
+                                className="flex-1 px-3 py-1.5 bg-purple-100 dark:bg-purple-900/30 hover:bg-purple-200 dark:hover:bg-purple-900/50 text-purple-700 dark:text-purple-300 rounded-md text-sm font-medium transition-colors"
                             >
                                 Message
                             </button>
@@ -91,7 +91,7 @@ export function TalentList({ talents, onEdit, onMessage, onBook }: TalentListPro
                         {onBook && talent.status === 'available' && (
                             <button
                                 onClick={() => onBook(talent)}
-                                className="ui:flex-1 ui:px-3 ui:py-1.5 ui:bg-green-600 hover:ui:bg-green-700 ui:text-white ui:rounded-md ui:text-sm ui:font-medium ui:transition-colors"
+                                className="flex-1 px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white rounded-md text-sm font-medium transition-colors"
                             >
                                 Book
                             </button>

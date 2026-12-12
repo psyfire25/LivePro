@@ -38,7 +38,7 @@ export function ModalWithFooterExample() {
                 onClose={() => setIsOpen(false)}
                 title="Confirm Action"
                 footer={
-                    <div className="ui:flex ui:gap-3 ui:justify-end">
+                    <div className="flex gap-3 justify-end">
                         <Button variant="ghost" onClick={() => setIsOpen(false)}>
                             Cancel
                         </Button>
@@ -61,7 +61,7 @@ export function ModalSizesExample() {
 
     return (
         <>
-            <div className="ui:flex ui:gap-2 ui:flex-wrap">
+            <div className="flex gap-2 flex-wrap">
                 {(["sm", "md", "lg", "xl", "full"] as const).map((s) => (
                     <Button
                         key={s}
@@ -82,7 +82,7 @@ export function ModalSizesExample() {
                 size={size}
             >
                 <p>This is a {size} sized modal.</p>
-                <p className="ui:mt-4">
+                <p className="mt-4">
                     Resize your browser to see how the modal adapts to different screen sizes.
                 </p>
             </Modal>
@@ -113,7 +113,7 @@ export function NoCloseButtonExample() {
                 }
             >
                 <p>This modal requires you to click the button to close it.</p>
-                <p className="ui:mt-2">
+                <p className="mt-2">
                     The backdrop click and ESC key are disabled for this example.
                 </p>
             </Modal>
@@ -143,7 +143,7 @@ export function FormModalExample() {
                 title="Contact Information"
                 size="lg"
                 footer={
-                    <div className="ui:flex ui:gap-3 ui:justify-end">
+                    <div className="flex gap-3 justify-end">
                         <Button
                             variant="ghost"
                             onClick={() => {
@@ -159,11 +159,11 @@ export function FormModalExample() {
                     </div>
                 }
             >
-                <form onSubmit={handleSubmit} className="ui:space-y-4">
+                <form onSubmit={handleSubmit} className="space-y-4">
                     <div>
                         <label
                             htmlFor="name"
-                            className="ui:block ui:text-sm ui:font-medium ui:mb-1"
+                            className="block text-sm font-medium mb-1"
                         >
                             Name
                         </label>
@@ -174,14 +174,14 @@ export function FormModalExample() {
                             onChange={(e) =>
                                 setFormData({ ...formData, name: e.target.value })
                             }
-                            className="ui:w-full ui:px-3 ui:py-2 ui:border ui:border-gray-300 dark:ui:border-gray-600 ui:bg-white dark:ui:bg-slate-900 ui:text-black dark:ui:text-white ui:rounded-md focus:ui:outline-none focus:ui:ring-2 focus:ui:ring-blue-500 dark:focus:ui:ring-blue-400"
+                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-slate-900 text-black dark:text-white rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400"
                             placeholder="Enter your name"
                         />
                     </div>
                     <div>
                         <label
                             htmlFor="email"
-                            className="ui:block ui:text-sm ui:font-medium ui:mb-1"
+                            className="block text-sm font-medium mb-1"
                         >
                             Email
                         </label>
@@ -192,7 +192,7 @@ export function FormModalExample() {
                             onChange={(e) =>
                                 setFormData({ ...formData, email: e.target.value })
                             }
-                            className="ui:w-full ui:px-3 ui:py-2 ui:border ui:border-gray-300 dark:ui:border-gray-600 ui:bg-white dark:ui:bg-slate-900 ui:text-black dark:ui:text-white ui:rounded-md focus:ui:outline-none focus:ui:ring-2 focus:ui:ring-blue-500 dark:focus:ui:ring-blue-400"
+                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-slate-900 text-black dark:text-white rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400"
                             placeholder="Enter your email"
                         />
                     </div>
@@ -222,7 +222,7 @@ export function ScrollableModalExample() {
                     </Button>
                 }
             >
-                <div className="ui:space-y-4">
+                <div className="space-y-4">
                     {Array.from({ length: 20 }, (_, i) => (
                         <p key={i}>
                             Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do

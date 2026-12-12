@@ -10,18 +10,18 @@ export function Card({
   href?: string;
 }) {
   const className =
-    "lp-card ui:group ui:block ui:no-underline ui:text-[var(--lp-fg)] ui:transition-colors hover:ui:border-[var(--lp-card-border-hover)]";
+    "lp-card group block no-underline text-[var(--lp-fg)] transition-colors hover:border-[var(--lp-card-border-hover)]";
   const body = (
     <>
-      <h2 className="ui:mb-2 ui:text-lg ui:font-semibold">
+      <h2 className="mb-2 text-lg font-semibold">
         {title}
         {href && (
-          <span className="ui:ml-1 ui:inline-block ui:transition-transform group-hover:ui:translate-x-1 motion-reduce:ui:transform-none">
+          <span className="ml-1 inline-block transition-transform group-hover:translate-x-1 motion-reduce:transform-none">
             -&gt;
           </span>
         )}
       </h2>
-      <div className="ui:m-0 ui:text-sm ui:opacity-70">{children}</div>
+      <div className="m-0 text-sm opacity-70">{children}</div>
     </>
   );
   return href ? (

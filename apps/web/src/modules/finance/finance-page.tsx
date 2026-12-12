@@ -44,39 +44,39 @@ export function FinancePreview() {
   return (
     <div>
 
-      <div className="ui:flex ui:items-center ui:justify-between ui:mb-8">
-        <h1 className="ui:text-3xl ui:font-bold">Finance Dashboard</h1>
+      <div className="flex items-center justify-between mb-8">
+        <h1 className="text-3xl font-bold">Finance Dashboard</h1>
         <Button onClick={() => setIsModalOpen(true)}>Add Expense</Button>
       </div>
 
-      <div className="ui:grid ui:grid-cols-1 md:ui:grid-cols-3 ui:gap-6 ui:mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         <Card title="Total Expenses">
-          <div className="ui:text-3xl ui:font-bold ui:mt-2">
+          <div className="text-3xl font-bold mt-2">
             ${expenses.reduce((sum, e) => sum + e.amount, 0).toFixed(2)}
           </div>
-          <div className="ui:text-sm ui:opacity-70 ui:mt-1">
+          <div className="text-sm opacity-70 mt-1">
             {expenses.length} transactions
           </div>
         </Card>
 
         <Card title="Pending Items">
-          <div className="ui:text-3xl ui:font-bold ui:mt-2">0</div>
-          <div className="ui:text-sm ui:opacity-70 ui:mt-1">
+          <div className="text-3xl font-bold mt-2">0</div>
+          <div className="text-sm opacity-70 mt-1">
             All caught up
           </div>
         </Card>
 
         <Card title="Budget Status">
-          <div className="ui:text-3xl ui:font-bold ui:mt-2">–</div>
-          <div className="ui:text-sm ui:opacity-70 ui:mt-1">
+          <div className="text-3xl font-bold mt-2">–</div>
+          <div className="text-sm opacity-70 mt-1">
             Budgets arrive with the finance API
           </div>
         </Card>
       </div>
 
       <section className="lp-card">
-        <div className="ui:flex ui:items-center ui:justify-between ui:mb-6">
-          <h2 className="ui:text-xl ui:font-semibold">Recent Expenses</h2>
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-xl font-semibold">Recent Expenses</h2>
         </div>
         <ExpenseList expenses={filteredExpenses} />
       </section>

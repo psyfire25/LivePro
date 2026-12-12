@@ -11,7 +11,7 @@ export function Stepper({ steps, current, className = "" }: {
         <>
           <div key={`item-${label}`} className={`lp-stepper-item ${current >= i+1 ? "is-active" : ""}`}>
             <span className="lp-stepper-dot" />
-            <span className="ui:text-xs ui:opacity-80 ui:whitespace-nowrap">{label}</span>
+            <span className="text-xs opacity-80 whitespace-nowrap">{label}</span>
           </div>
           {i < steps.length - 1 ? <span key={`sep-${i}`} className="lp-stepper-sep" /> : null}
         </>

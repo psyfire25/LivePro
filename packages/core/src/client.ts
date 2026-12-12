@@ -1,4 +1,19 @@
 import type {
+  Menu,
+  MenuCategory,
+  MenuItem,
+  MenuItemInput,
+  Order,
+  OrderInput,
+  OrderStatus,
+  SalesReport,
+  StockItem,
+  StockItemInput,
+  StockMovement,
+  StockReason,
+  SyncResult,
+} from "./traders";
+import type {
   Event,
   EventDetail,
   EventInput,
@@ -138,6 +153,49 @@ export function createApiClient({ baseUrl, getToken, fetch: f = fetch }: ApiClie
       unreadCount: () => request<number>("GET", "/notifications/user/me/count"),
       markRead: (id: string) => request<void>("PATCH", `/notifications/${e(id)}/read`),
       markAllRead: () => request<void>("PATCH", "/notifications/user/me/mark-all-read"),
+    },
+
+    /** Traders endpoints for one workspace (needs the TRADERS module). */
+    traders: (workspaceId: string) => {
+      const b = `/workspaces/${e(workspaceId)}/traders`;
+      return {
+        settings: () => request<{ currency: string }>("GET", `${b}/settings`),
+        updateSettings: (currency: string) => request<{ currency: string }>("PATCH", `${b}/settings`, { currency }),
+
+        menu: () => request<Menu>("GET", `${b}/menu`),
+        createCategory: (name: string, sortOrder?: number) =>
+          request<MenuCategory>("POST", `${b}/menu/categories`, { name, sortOrder }),
+        updateCategory: (id: string, input: { name?: string; sortOrder?: number }) =>
+          request<MenuCategory>("PATCH", `${b}/menu/categories/${e(id)}`, input),
+        deleteCategory: (id: string) => request<{ ok: true }>("DELETE", `${b}/menu/categories/${e(id)}`),
+        createItem: (input: MenuItemInput) => request<MenuItem>("POST", `${b}/menu/items`, input),
+        updateItem: (id: string, input: Partial<MenuItemInput>) =>
+          request<MenuItem>("PATCH", `${b}/menu/items/${e(id)}`, input),
+        deleteItem: (id: string) => request<{ ok: true }>("DELETE", `${b}/menu/items/${e(id)}`),
+
+        stock: () => request<StockItem[]>("GET", `${b}/stock`),
+        createStock: (input: StockItemInput) => request<StockItem>("POST", `${b}/stock`, input),
+        updateStock: (id: string, input: Partial<Omit<StockItemInput, "quantity">>) =>
+          request<StockItem>("PATCH", `${b}/stock/${e(id)}`, input),
+        adjustStock: (id: string, delta: number, reason: Exclude<StockReason, "SALE">) =>
+          request<StockItem>("POST", `${b}/stock/${e(id)}/adjust`, { delta, reason }),
+        stockMovements: (id: string) => request<StockMovement[]>("GET", `${b}/stock/${e(id)}/movements`),
+        deleteStock: (id: string) => request<{ ok: true }>("DELETE", `${b}/stock/${e(id)}`),
+
+        orders: (filter: { status?: OrderStatus[]; since?: string; limit?: number } = {}) =>
+          request<Order[]>(
+            "GET",
+            `${b}/orders${q({ status: filter.status?.join(","), since: filter.since, limit: filter.limit?.toString() })}`,
+          ),
+        createOrder: (input: OrderInput) => request<Order>("POST", `${b}/orders`, input),
+        syncOrders: (orders: OrderInput[]) =>
+          request<{ results: SyncResult[] }>("POST", `${b}/orders/sync`, { orders }).then((r) => r.results),
+        setOrderStatus: (id: string, status: OrderStatus) =>
+          request<Order>("PATCH", `${b}/orders/${e(id)}/status`, { status }),
+
+        sales: (range: { from?: string; to?: string } = {}) =>
+          request<SalesReport>("GET", `${b}/reports/sales${q(range)}`),
+      };
     },
   };
 }

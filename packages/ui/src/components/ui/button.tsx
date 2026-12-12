@@ -12,13 +12,13 @@ export function Button({
   variant?: Variant;
   asChild?: boolean;
 }> & ButtonHTMLAttributes<HTMLButtonElement>) {
-  const base = "ui:inline-flex ui:items-center ui:justify-center ui:rounded-md ui:text-sm ui:font-medium ui:transition-colors ui:focus-visible:ui:outline-none ui:focus-visible:ui:ring-2 ui:focus-visible:ui:ring-offset-2 ui:disabled:ui:opacity-50 ui:disabled:ui:pointer-events-none ui:h-9 ui:px-3";
+  const base = "inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none h-9 px-3";
   const styles =
     variant === "primary"
-      ? "ui:bg-[var(--lp-fg)] ui:text-[var(--lp-bg)] hover:ui:opacity-90"
+      ? "bg-[var(--lp-fg)] text-[var(--lp-bg)] hover:opacity-90"
       : variant === "outline"
-        ? "ui:border ui:border-[var(--lp-border)] hover:ui:bg-[var(--lp-nav-hover)]"
-        : "hover:ui:bg-[var(--lp-nav-hover)]";
+        ? "border border-[var(--lp-border)] hover:bg-[var(--lp-nav-hover)]"
+        : "hover:bg-[var(--lp-nav-hover)]";
 
   if (asChild && React.isValidElement(children)) {
     const child = children as React.ReactElement<{ className?: string }>;

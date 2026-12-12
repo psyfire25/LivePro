@@ -19,11 +19,11 @@ export function ExpenseForm({ isOpen, onClose, onSubmit }: ExpenseFormProps) {
             submitText="Add Expense"
             size="lg"
         >
-            <div className="ui:space-y-4">
+            <div className="space-y-4">
                 <div>
                     <label
                         htmlFor="category"
-                        className="ui:block ui:text-sm ui:font-medium ui:text-gray-500 ui:mb-1"
+                        className="block text-sm font-medium text-gray-500 mb-1"
                     >
                         Category
                     </label>
@@ -31,7 +31,7 @@ export function ExpenseForm({ isOpen, onClose, onSubmit }: ExpenseFormProps) {
                         id="category"
                         name="category"
                         required
-                        className="ui:w-full ui:h-9 ui:rounded-md ui:border ui:border-black/15 dark:ui:border-white/15 ui:bg-transparent ui:px-3 ui:py-2 ui:text-sm ui:focus-visible:ui:outline-none ui:focus-visible:ui:ring-2 ui:focus-visible:ui:ring-black/20 dark:ui:focus-visible:ui:ring-white/20"
+                        className="w-full h-9 rounded-md border border-black/15 dark:border-white/15 bg-transparent px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/20 dark:focus-visible:ring-white/20"
                     >
                         <option value="">Select category...</option>
                         <option value="talent">Talent</option>
@@ -46,7 +46,7 @@ export function ExpenseForm({ isOpen, onClose, onSubmit }: ExpenseFormProps) {
                 <div>
                     <label
                         htmlFor="vendor"
-                        className="ui:block ui:text-sm ui:font-medium ui:text-gray-500 ui:mb-1"
+                        className="block text-sm font-medium text-gray-500 mb-1"
                     >
                         Vendor
                     </label>
@@ -59,11 +59,11 @@ export function ExpenseForm({ isOpen, onClose, onSubmit }: ExpenseFormProps) {
                     />
                 </div>
 
-                <div className="ui:grid ui:grid-cols-2 ui:gap-4">
+                <div className="grid grid-cols-2 gap-4">
                     <div>
                         <label
                             htmlFor="amount"
-                            className="ui:block ui:text-sm ui:font-medium ui:text-gray-500 ui:mb-1"
+                            className="block text-sm font-medium text-gray-500 mb-1"
                         >
                             Amount
                         </label>
@@ -80,7 +80,7 @@ export function ExpenseForm({ isOpen, onClose, onSubmit }: ExpenseFormProps) {
                     <div>
                         <label
                             htmlFor="date"
-                            className="ui:block ui:text-sm ui:font-medium ui:text-gray-500 ui:mb-1"
+                            className="block text-sm font-medium text-gray-500 mb-1"
                         >
                             Date
                         </label>
@@ -91,7 +91,7 @@ export function ExpenseForm({ isOpen, onClose, onSubmit }: ExpenseFormProps) {
                 <div>
                     <label
                         htmlFor="description"
-                        className="ui:block ui:text-sm ui:font-medium ui:text-gray-500 ui:mb-1"
+                        className="block text-sm font-medium text-gray-500 mb-1"
                     >
                         Description
                     </label>
@@ -99,7 +99,7 @@ export function ExpenseForm({ isOpen, onClose, onSubmit }: ExpenseFormProps) {
                         id="description"
                         name="description"
                         rows={3}
-                        className="ui:w-full ui:rounded-md ui:border ui:border-black/15 dark:ui:border-white/15 ui:bg-transparent ui:px-3 ui:py-2 ui:text-sm ui:focus-visible:ui:outline-none ui:focus-visible:ui:ring-2 ui:focus-visible:ui:ring-black/20 dark:ui:focus-visible:ui:ring-white/20"
+                        className="w-full rounded-md border border-black/15 dark:border-white/15 bg-transparent px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/20 dark:focus-visible:ring-white/20"
                         placeholder="Expense details..."
                         required
                     />

@@ -1,12 +1,16 @@
 @import "tailwindcss";
-@import "@repo/tailwind-config";
+/* Generate classes used by the shared components as well as this app's. */
+@source "../../../packages/ui/src";
 @import "@repo/ui/styles.css";
 @import "@repo/motion/styles.css";
 
-@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 body {
   background: var(--lp-bg);
   color: var(--lp-fg);
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
+
+/* Single-series chart colour, validated against both card surfaces. */
+:root { --lp-chart-1: #257de0; }
+[data-theme="dark"] { --lp-chart-1: #338ced; }

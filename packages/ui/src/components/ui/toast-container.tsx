@@ -16,21 +16,21 @@ export function ToastContainer({
     position = "bottom-right",
 }: ToastContainerProps) {
     const positionClasses = {
-        "top-right": "ui:top-0 ui:right-0",
-        "top-left": "ui:top-0 ui:left-0",
-        "bottom-right": "ui:bottom-0 ui:right-0",
-        "bottom-left": "ui:bottom-0 ui:left-0",
-        "top-center": "ui:top-0 ui:left-1/2 ui:-translate-x-1/2",
-        "bottom-center": "ui:bottom-0 ui:left-1/2 ui:-translate-x-1/2",
+        "top-right": "top-0 right-0",
+        "top-left": "top-0 left-0",
+        "bottom-right": "bottom-0 right-0",
+        "bottom-left": "bottom-0 left-0",
+        "top-center": "top-0 left-1/2 -translate-x-1/2",
+        "bottom-center": "bottom-0 left-1/2 -translate-x-1/2",
     };
 
     return (
         <div
-            className={`ui:fixed ui:z-50 ui:p-4 ui:pointer-events-none ${positionClasses[position]}`}
+            className={`fixed z-50 p-4 pointer-events-none ${positionClasses[position]}`}
             aria-live="polite"
             aria-atomic="true"
         >
-            <div className="ui:flex ui:flex-col ui:gap-2 ui:max-w-md">
+            <div className="flex flex-col gap-2 max-w-md">
                 {toasts.map((toast) => (
                     <Toast key={toast.id} {...toast} onDismiss={onDismiss} />
                 ))}
