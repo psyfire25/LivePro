@@ -32,10 +32,11 @@
   },
   "pnpm": {
     "overrides": {
-      "react": "19.3.1",
-      "react-dom": "19.3.1",
+      "react": "19.3.0",
+      "react-dom": "19.3.0",
       "@types/react": "19.3.3",
-      "@types/react-dom": "19.3.0"
+      "@types/react-dom": "19.3.0",
+      "@react-native/metro-config": "0.88.2"
     },
     "onlyBuiltDependencies": [
       "@prisma/engines",

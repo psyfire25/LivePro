@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "LivePro",
+    "slug": "livepro",
+    "scheme": "livepro",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "app.livepro.mobile",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "app.livepro.mobile",
+      "edgeToEdgeEnabled": true
+    },
+    "plugins": ["expo-router", "expo-secure-store", "@clerk/expo"],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
