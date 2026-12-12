@@ -1,0 +1,61 @@
+import { describe, expect, it, vi } from "vitest";
+import { ApiError, createApiClient } from "./client";
+import { hasMinRole } from "./roles";
+
+function fakeFetch(status: number, body: unknown) {
+  return vi.fn(async () => new Response(body === undefined ? "" : JSON.stringify(body), { status }));
+}
+
+describe("createApiClient", () => {
+  it("sends the bearer token and parses JSON", async () => {
+    const f = fakeFetch(200, [{ id: "w1" }]);
+    const api = createApiClient({ baseUrl: "http://api/", getToken: async () => "tok", fetch: f });
+    expect(await api.workspaces.list()).toEqual([{ id: "w1" }]);
+    const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("http://api/workspaces");
+    expect((init.headers as Record<string, string>).Authorization).toBe("Bearer tok");
+  });
+
+  it("omits Authorization when signed out and encodes query params", async () => {
+    const f = fakeFetch(200, []);
+    const api = createApiClient({ baseUrl: "http://api", getToken: async () => null, fetch: f });
+    await api.events.list("w 1");
+    const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("http://api/events?workspaceId=w+1");
+    expect((init.headers as Record<string, string>).Authorization).toBeUndefined();
+  });
+
+  it("sends JSON bodies", async () => {
+    const f = fakeFetch(201, { id: "e1" });
+    const api = createApiClient({ baseUrl: "http://api", getToken: async () => "t", fetch: f });
+    await api.tasks.setStatus("e1", "t1", "DONE");
+    const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("http://api/events/e1/tasks/t1/status");
+    expect(init.method).toBe("PATCH");
+    expect(init.body).toBe(JSON.stringify({ status: "DONE" }));
+  });
+
+  it("throws ApiError with the server message", async () => {
+    const f = fakeFetch(403, { message: "Requires MANAGER role or higher" });
+    const api = createApiClient({ baseUrl: "http://api", getToken: async () => "t", fetch: f });
+    await expect(api.stages.create("e1", "Main")).rejects.toMatchObject({
+      status: 403,
+      message: "Requires MANAGER role or higher",
+    });
+    await expect(api.stages.create("e1", "Main")).rejects.toBeInstanceOf(ApiError);
+  });
+
+  it("handles empty 204 responses", async () => {
+    const f = vi.fn(async () => new Response(null, { status: 204 }));
+    const api = createApiClient({ baseUrl: "http://api", getToken: async () => "t", fetch: f });
+    await expect(api.notifications.markAllRead()).resolves.toBeUndefined();
+  });
+});
+
+describe("hasMinRole", () => {
+  it("ranks roles", () => {
+    expect(hasMinRole("MANAGER", "LEAD")).toBe(true);
+    expect(hasMinRole("STAFF", "LEAD")).toBe(false);
+    expect(hasMinRole(undefined, "STAFF")).toBe(false);
+  });
+});

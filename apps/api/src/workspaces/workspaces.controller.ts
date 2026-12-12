@@ -59,6 +59,14 @@ export class WorkspacesController {
     return this.svc.upsertMember(ws, body.userId, body.role);
   }
 
+  /** One workspace with the caller's role and enabled modules. */
+  @Get(':workspaceId')
+  async get(@CurrentUser() user: AuthUser, @Param('workspaceId') ws: string) {
+    const summary = await this.svc.summary(ws, user.id);
+    if (!summary) throw new NotFoundException('Workspace not found');
+    return summary;
+  }
+
   @Get()
   list(@CurrentUser() user: AuthUser) {
     return this.svc.listForUser(user.id);

@@ -100,6 +100,32 @@ describe('Tenant isolation (e2e)', () => {
     await http().get('/notifications/user/me/count').set(as(alice)).expect(200);
   });
 
+  it('workspace summaries carry role and modules', async () => {
+    const list = await http().get('/workspaces').set(as(alice)).expect(200);
+    expect(list.body).toEqual([
+      { id: aliceWs, name: 'Alice Co', role: 'DIRECTOR', modules: ['PRODUCTION'] },
+    ]);
+    const bobView = await http().get(`/workspaces/${aliceWs}`).set(as(bob)).expect(200);
+    expect(bobView.body.role).toBe('STAFF');
+    await http().get(`/workspaces/${aliceWs}`).set(as(mallory)).expect(404);
+    const me = await http().get('/me').set(as(alice)).expect(200);
+    expect(me.body.id).toBe(alice);
+  });
+
+  it('creates a trader workspace with the TRADERS module', async () => {
+    const res = await http()
+      .post('/workspaces')
+      .set(as(mallory))
+      .send({ name: 'Mal Burgers', modules: ['TRADERS'] })
+      .expect(201);
+    expect(res.body.modules).toEqual(['TRADERS']);
+    await http()
+      .post('/workspaces')
+      .set(as(mallory))
+      .send({ name: 'Bad', modules: ['NOPE'] })
+      .expect(400);
+  });
+
   it('a user with no workspace gets one on first event', async () => {
     const newbie = uid('newbie');
     const res = await http()

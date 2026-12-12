@@ -12,6 +12,10 @@ describe('WorkspacesService', () => {
       findUnique: jest.fn(),
       create: jest.fn(),
     },
+    workspaceMember: {
+      findMany: jest.fn(),
+      findUnique: jest.fn(),
+    },
   };
 
   beforeEach(async () => {
@@ -34,27 +38,41 @@ describe('WorkspacesService', () => {
   });
 
   describe('listForUser', () => {
-    it("should return the user's workspaces", async () => {
-      const result = [{ id: '1', name: 'Test Workspace' }];
-      jest.spyOn(prisma.workspace, 'findMany').mockResolvedValue(result as any);
-
-      expect(await service.listForUser('u1')).toBe(result);
+    it('flattens memberships into summaries with active modules', async () => {
+      (prisma.workspaceMember.findMany as jest.Mock).mockResolvedValue([
+        {
+          role: 'MANAGER',
+          workspace: { id: 'w1', name: 'Acme', entitlements: [{ module: 'PRODUCTION' }] },
+        },
+      ]);
+      expect(await service.listForUser('u1')).toEqual([
+        { id: 'w1', name: 'Acme', role: 'MANAGER', modules: ['PRODUCTION'] },
+      ]);
     });
   });
 
   describe('create', () => {
-    it('should create a workspace', async () => {
-      const dto = { name: 'New Workspace' };
-      const result = { id: '1', ...dto };
-      jest.spyOn(prisma.workspace, 'create').mockResolvedValue(result as any);
-
-      expect(await service.create(dto, 'u1')).toBe(result);
+    it('makes the owner DIRECTOR and enables PRODUCTION by default', async () => {
+      (prisma.workspace.create as jest.Mock).mockResolvedValue({ id: 'w1', name: 'New' });
+      expect(await service.create({ name: 'New' }, 'u1')).toEqual({
+        id: 'w1',
+        name: 'New',
+        role: 'DIRECTOR',
+        modules: ['PRODUCTION'],
+      });
       expect(prisma.workspace.create).toHaveBeenCalledWith({
         data: {
-          name: 'New Workspace',
+          name: 'New',
           members: { create: { userId: 'u1', role: 'DIRECTOR' } },
+          entitlements: { create: [{ module: 'PRODUCTION' }] },
         },
       });
+    });
+
+    it('enables the chosen modules', async () => {
+      (prisma.workspace.create as jest.Mock).mockResolvedValue({ id: 'w2', name: 'Stall' });
+      const res = await service.create({ name: 'Stall', modules: ['TRADERS'] as any }, 'u1');
+      expect(res.modules).toEqual(['TRADERS']);
     });
   });
 });

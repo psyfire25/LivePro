@@ -86,6 +86,7 @@ export class AccessService {
       data: {
         name: 'My workspace',
         members: { create: { userId, role: 'DIRECTOR' } },
+        entitlements: { create: [{ module: 'PRODUCTION' }] },
       },
     });
     return ws.id;

@@ -1,0 +1,159 @@
+// Shapes returned by the LivePro API. Dates arrive as ISO strings.
+
+export type WorkspaceRole = "DIRECTOR" | "MANAGER" | "LEAD" | "STAFF";
+export type ModuleName = "PRODUCTION" | "STAFFING" | "TALENT" | "FINANCE" | "DOCS" | "TRADERS";
+export type EventType = "CLUB_NIGHT" | "CONCERT" | "FESTIVAL" | "CONFERENCE" | "PRIVATE";
+export type TaskStatus = "TODO" | "IN_PROGRESS" | "BLOCKED" | "DONE";
+export type TaskPriority = "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+export type ScheduleKind = "DOORS" | "PERFORMANCE" | "CHANGEOVER" | "CURFEW" | "NOTE";
+
+export interface Me {
+  id: string;
+  email: string;
+  name: string | null;
+}
+
+export interface WorkspaceSummary {
+  id: string;
+  name: string;
+  role: WorkspaceRole;
+  modules: ModuleName[];
+}
+
+export interface WorkspaceMember {
+  id: string;
+  workspaceId: string;
+  userId: string;
+  role: WorkspaceRole;
+}
+
+export interface Event {
+  id: string;
+  workspaceId: string;
+  name: string;
+  type: EventType;
+  startAt: string;
+  endAt: string;
+  location: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Stage {
+  id: string;
+  eventId: string;
+  name: string;
+  notes: string | null;
+}
+
+export interface Task {
+  id: string;
+  eventId: string;
+  stageId: string | null;
+  title: string;
+  description: string | null;
+  status: TaskStatus;
+  priority: TaskPriority;
+  dueAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ScheduleItem {
+  id: string;
+  eventId: string;
+  stageId: string | null;
+  title: string;
+  kind: ScheduleKind;
+  startAt: string;
+  endAt: string;
+  notes: string | null;
+  artist: string | null;
+}
+
+export interface EventDetail extends Event {
+  stages: Stage[];
+  tasks: Task[];
+  scheduleItems: ScheduleItem[];
+}
+
+export interface PublicUser {
+  id: string;
+  name: string | null;
+  email: string;
+}
+
+export interface Shift {
+  id: string;
+  userId: string;
+  eventId: string | null;
+  startAt: string;
+  endAt: string;
+  role: string;
+  notes: string | null;
+  user?: PublicUser;
+  event?: Event | null;
+}
+
+export interface StaffingRequest {
+  id: string;
+  eventId: string;
+  role: string;
+  quantity: number;
+  status: "PENDING" | "APPROVED" | "REJECTED" | string;
+  event?: Event;
+}
+
+export interface RosterEntry extends PublicUser {
+  shifts: Shift[];
+}
+
+export interface Notification {
+  id: string;
+  type: string;
+  severity: "INFO" | "SUCCESS" | "WARNING" | "ERROR";
+  title: string;
+  message: string;
+  actionUrl: string | null;
+  read: boolean;
+  createdAt: string;
+}
+
+// Inputs
+export interface EventInput {
+  name: string;
+  type: EventType;
+  startAt: string;
+  endAt: string;
+  location?: string;
+  workspaceId?: string;
+}
+export interface TaskInput {
+  title: string;
+  description?: string;
+  priority?: TaskPriority;
+  dueAt?: string;
+  stageId?: string;
+}
+export interface ScheduleItemInput {
+  title: string;
+  kind: ScheduleKind;
+  startAt: string;
+  endAt: string;
+  stageId?: string;
+  notes?: string;
+  artist?: string;
+}
+export interface ShiftInput {
+  userId: string;
+  eventId?: string;
+  startAt: string;
+  endAt: string;
+  role: string;
+  notes?: string;
+}
+export interface StaffingRequestInput {
+  eventId: string;
+  role: string;
+  quantity: number;
+}

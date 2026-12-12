@@ -1,6 +1,37 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
-import { WorkspaceRole } from '../generated/prisma/client';
+import { ModuleName, WorkspaceRole } from '../generated/prisma/client';
+
+/** What a client needs to render a workspace: who I am in it and what's switched on. */
+export interface WorkspaceSummary {
+  id: string;
+  name: string;
+  role: WorkspaceRole;
+  modules: ModuleName[];
+}
+
+const SUMMARY_SELECT = {
+  role: true,
+  workspace: {
+    select: {
+      id: true,
+      name: true,
+      entitlements: { where: { status: 'active' }, select: { module: true } },
+    },
+  },
+} as const;
+
+type MemberRow = {
+  role: WorkspaceRole;
+  workspace: { id: string; name: string; entitlements: { module: ModuleName }[] };
+};
+
+const toSummary = (m: MemberRow): WorkspaceSummary => ({
+  id: m.workspace.id,
+  name: m.workspace.name,
+  role: m.role,
+  modules: m.workspace.entitlements.map((e) => e.module),
+});
 
 @Injectable()
 export class WorkspacesService {
@@ -20,20 +51,36 @@ export class WorkspacesService {
     });
   }
 
-  listForUser(userId: string) {
-    return this.prisma.workspace.findMany({
-      where: { members: { some: { userId } } },
+  async listForUser(userId: string): Promise<WorkspaceSummary[]> {
+    const rows = await this.prisma.workspaceMember.findMany({
+      where: { userId },
       orderBy: { createdAt: 'asc' },
+      select: SUMMARY_SELECT,
     });
+    return rows.map(toSummary);
   }
 
-  /** Creates a workspace with the caller as its DIRECTOR. */
-  create(dto: { name: string }, ownerId: string) {
-    return this.prisma.workspace.create({
+  async summary(workspaceId: string, userId: string): Promise<WorkspaceSummary | null> {
+    const row = await this.prisma.workspaceMember.findUnique({
+      where: { workspaceId_userId: { workspaceId, userId } },
+      select: SUMMARY_SELECT,
+    });
+    return row ? toSummary(row) : null;
+  }
+
+  /** Creates a workspace with the caller as its DIRECTOR and the chosen modules on. */
+  async create(
+    dto: { name: string; modules?: ModuleName[] },
+    ownerId: string,
+  ): Promise<WorkspaceSummary> {
+    const modules = dto.modules?.length ? dto.modules : [ModuleName.PRODUCTION];
+    const ws = await this.prisma.workspace.create({
       data: {
         name: dto.name,
         members: { create: { userId: ownerId, role: 'DIRECTOR' } },
+        entitlements: { create: modules.map((module) => ({ module })) },
       },
     });
+    return { id: ws.id, name: ws.name, role: 'DIRECTOR', modules };
   }
 }

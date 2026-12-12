@@ -53,6 +53,7 @@ describe('AccessService', () => {
       data: {
         name: 'My workspace',
         members: { create: { userId: 'u', role: 'DIRECTOR' } },
+        entitlements: { create: [{ module: 'PRODUCTION' }] },
       },
     });
   });

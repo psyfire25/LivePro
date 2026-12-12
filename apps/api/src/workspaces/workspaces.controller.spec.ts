@@ -16,6 +16,7 @@ describe('WorkspacesController', () => {
     getMembership: jest.fn(),
     upsertMember: jest.fn(),
     listForUser: jest.fn(),
+    summary: jest.fn(),
     create: jest.fn(),
   };
 
@@ -63,5 +64,10 @@ describe('WorkspacesController', () => {
       role: 'STAFF',
     });
     expect(svc.upsertMember).toHaveBeenCalledWith('ws1', 'user_bob', 'STAFF');
+  });
+
+  it('404s a workspace the caller is not in', async () => {
+    svc.summary.mockResolvedValue(null);
+    await expect(controller.get(alice, 'w9')).rejects.toThrow('Workspace not found');
   });
 });
