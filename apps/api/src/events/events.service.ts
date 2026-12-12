@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
-import { EventType } from '@prisma/client';
+import { EventType } from '../generated/prisma/client';
 import { CreateEventDto } from './dto/create-event.dto';
 
 @Injectable()

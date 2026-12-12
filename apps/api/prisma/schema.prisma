@@ -1,12 +1,13 @@
 // apps/api/prisma/schema.prisma
 
 generator client {
-  provider = "prisma-client-js"
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
 }
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 enum EventType {
@@ -62,7 +63,6 @@ model User {
   id            String         @id @default(cuid())
   email         String         @unique
   name          String?
-  role          String         @default("member")
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
   notifications Notification[]
@@ -77,8 +77,8 @@ model Event {
   startAt       DateTime
   endAt         DateTime
   location      String?
-  workspaceId   String?
-  workspace     Workspace?      @relation(fields: [workspaceId], references: [id])
+  workspaceId   String
+  workspace     Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   createdAt     DateTime         @default(now())
   updatedAt     DateTime         @updatedAt
   stages        Stage[]
@@ -89,6 +89,8 @@ model Event {
   notifications Notification[]
   shifts        Shift[]
   staffingRequests StaffingRequest[]
+
+  @@index([workspaceId])
 }
 
 model Stage {
@@ -181,6 +183,7 @@ enum ModuleName {
   TALENT
   FINANCE
   DOCS
+  TRADERS
 }
 
 model Workspace {
@@ -209,6 +212,7 @@ model WorkspaceMember {
   role        WorkspaceRole @default(STAFF)
   createdAt   DateTime      @default(now())
   @@unique([workspaceId, userId])
+  @@index([userId])
 }
 
 model ModuleEntitlement {

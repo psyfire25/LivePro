@@ -3,7 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { WorkspaceRole } from '@prisma/client';
+import { WorkspaceRole } from '../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 
 const RANK: Record<WorkspaceRole, number> = {
