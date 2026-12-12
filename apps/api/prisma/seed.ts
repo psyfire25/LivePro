@@ -1,8 +1,15 @@
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient, EventType, ScheduleKind, ModuleName } from '../src/generated/prisma/client';
+import {
+  PrismaClient,
+  EventType,
+  ScheduleKind,
+  ModuleName,
+} from '../src/generated/prisma/client';
 
-const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
+const prisma = new PrismaClient({
+  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+});
 
 async function main() {
   const now = new Date();
@@ -16,9 +23,16 @@ async function main() {
     create: { id: 'demo-workspace', name: 'Demo Workspace' },
   });
   await prisma.moduleEntitlement.upsert({
-    where: { workspaceId_module: { workspaceId: ws.id, module: ModuleName.PRODUCTION } },
+    where: {
+      workspaceId_module: { workspaceId: ws.id, module: ModuleName.PRODUCTION },
+    },
     update: { status: 'active', plan: 'demo' },
-    create: { workspaceId: ws.id, module: ModuleName.PRODUCTION, plan: 'demo', status: 'active' },
+    create: {
+      workspaceId: ws.id,
+      module: ModuleName.PRODUCTION,
+      plan: 'demo',
+      status: 'active',
+    },
   });
 
   // Event (id is stable for links)
@@ -59,43 +73,90 @@ async function main() {
   await prisma.scheduleItem.upsert({
     where: { id: 'demo-doors' },
     update: {},
-    create: { id: 'demo-doors', eventId: ev.id, title: 'Doors', kind: ScheduleKind.DOORS, startAt: doorsStart, endAt: perf1Start, notes: 'FOH ready at -30' },
+    create: {
+      id: 'demo-doors',
+      eventId: ev.id,
+      title: 'Doors',
+      kind: ScheduleKind.DOORS,
+      startAt: doorsStart,
+      endAt: perf1Start,
+      notes: 'FOH ready at -30',
+    },
   });
   await prisma.scheduleItem.upsert({
     where: { id: 'demo-perf-1' },
     update: {},
-    create: { id: 'demo-perf-1', eventId: ev.id, stageId: main.id, title: 'The Examples', kind: ScheduleKind.PERFORMANCE, startAt: perf1Start, endAt: perf1End, artist: 'The Examples' },
+    create: {
+      id: 'demo-perf-1',
+      eventId: ev.id,
+      stageId: main.id,
+      title: 'The Examples',
+      kind: ScheduleKind.PERFORMANCE,
+      startAt: perf1Start,
+      endAt: perf1End,
+      artist: 'The Examples',
+    },
   });
   await prisma.scheduleItem.upsert({
     where: { id: 'demo-change' },
     update: {},
-    create: { id: 'demo-change', eventId: ev.id, stageId: main.id, title: 'Changeover', kind: ScheduleKind.CHANGEOVER, startAt: changeStart, endAt: changeEnd },
+    create: {
+      id: 'demo-change',
+      eventId: ev.id,
+      stageId: main.id,
+      title: 'Changeover',
+      kind: ScheduleKind.CHANGEOVER,
+      startAt: changeStart,
+      endAt: changeEnd,
+    },
   });
   await prisma.scheduleItem.upsert({
     where: { id: 'demo-perf-2' },
     update: {},
-    create: { id: 'demo-perf-2', eventId: ev.id, stageId: main.id, title: 'Headliner', kind: ScheduleKind.PERFORMANCE, startAt: perf2Start, endAt: perf2End, artist: 'Headliner' },
+    create: {
+      id: 'demo-perf-2',
+      eventId: ev.id,
+      stageId: main.id,
+      title: 'Headliner',
+      kind: ScheduleKind.PERFORMANCE,
+      startAt: perf2Start,
+      endAt: perf2End,
+      artist: 'Headliner',
+    },
   });
 
   // A couple of tasks
   await prisma.task.upsert({
     where: { id: 'demo-task-1' },
     update: {},
-    create: { id: 'demo-task-1', eventId: ev.id, stageId: main.id, title: 'Soundcheck main stage', description: 'PA + monitors', },
+    create: {
+      id: 'demo-task-1',
+      eventId: ev.id,
+      stageId: main.id,
+      title: 'Soundcheck main stage',
+      description: 'PA + monitors',
+    },
   });
   await prisma.task.upsert({
     where: { id: 'demo-task-2' },
     update: {},
-    create: { id: 'demo-task-2', eventId: ev.id, stageId: second.id, title: 'Backline setup', description: 'Kit + amps', },
+    create: {
+      id: 'demo-task-2',
+      eventId: ev.id,
+      stageId: second.id,
+      title: 'Backline setup',
+      description: 'Kit + amps',
+    },
   });
 
   console.log('Seeded demo workspace and event: demo-event');
 }
 
-main().catch(e => {
-  console.error(e);
-  process.exit(1);
-}).finally(async () => {
-  await prisma.$disconnect();
-});
-
+main()
+  .catch((e) => {
+    console.error(e);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });

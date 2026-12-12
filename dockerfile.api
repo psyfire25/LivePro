@@ -1,29 +1,20 @@
-FROM node:24-alpine AS build
-WORKDIR /app
+# NestJS API. Build: docker build -f dockerfile.api -t livepro-api .
+FROM node:24-alpine AS base
 RUN corepack enable && corepack prepare pnpm@10.34.10 --activate
+WORKDIR /app
 
-ENV PRISMA_ENGINES_CHECKSUM_IGNORE_MISSING=1
+FROM base AS build
+COPY . .
+RUN pnpm install --frozen-lockfile --filter "api..."
+RUN pnpm --filter api build \
+ && pnpm --filter api deploy --prod --legacy /out \
+ && cp -r apps/api/dist /out/dist
 
-# Copy root manifests for pnpm + workspaces
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
-
-# Copy all package.json files so pnpm can build workspace graph
-COPY apps ./apps
-COPY packages ./packages
-
-# Install dependencies for the whole monorepo
-RUN pnpm install --frozen-lockfile
-
-# Build only the API app
-RUN pnpm --filter api build
-
-# Set production environment
-ENV NODE_ENV=production
-
+FROM node:24-alpine AS runtime
+ENV NODE_ENV=production PORT=3333
+WORKDIR /app
+COPY --from=build --chown=node:node /out ./
+USER node
 EXPOSE 3333
-
-# Copy entrypoint script
-COPY docker-entrypoint-api.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh
-
-ENTRYPOINT ["/entrypoint.sh"]
+# Apply pending migrations, then start. Migrations are idempotent.
+CMD ["sh", "-c", "node_modules/.bin/prisma migrate deploy && exec node dist/src/main.js"]

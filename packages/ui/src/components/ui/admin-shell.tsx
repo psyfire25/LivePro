@@ -11,15 +11,18 @@ export type NavItem = {
 };
 
 /** Anything that renders like <a>: pass next/link's Link for client-side navigation. */
-export type LinkComponent = ComponentType<{
+type LinkProps = {
   href: string;
   className?: string;
   title?: string;
   "aria-current"?: "page";
   children?: ReactNode;
-}>;
+};
+export type LinkComponent = ComponentType<LinkProps>;
 
-const PlainLink: LinkComponent = ({ children, ...props }) => <a {...props}>{children}</a>;
+function PlainLink(props: LinkProps) {
+  return <a {...props} />;
+}
 
 export function AdminShell({
   children,

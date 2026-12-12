@@ -12,7 +12,20 @@ export function allowedOrigins(): string[] {
       .filter(Boolean);
   }
   if (process.env.NODE_ENV === 'production') return [];
-  return [3000, 3001, 3010, 3020, 3030, 3040].map(
-    (p) => `http://localhost:${p}`,
-  );
+  // 3000: web app, 8081: Expo's web preview.
+  return [3000, 8081].map((p) => `http://localhost:${p}`);
+}
+
+/**
+ * Browser tokens carry the page origin in `azp` and must come from an allowed
+ * origin. Tokens from native apps have no `azp` and are accepted, as Clerk
+ * itself does when no authorized parties are configured.
+ */
+export function isAuthorizedParty(
+  azp: unknown,
+  origins: readonly string[],
+): boolean {
+  if (azp === undefined || azp === null || azp === '') return true;
+  if (origins.length === 0) return true;
+  return typeof azp === 'string' && origins.includes(azp);
 }

@@ -69,9 +69,15 @@ importers:
       class-validator:
         specifier: ^0.14.4
         version: 0.14.4
+      dotenv:
+        specifier: ^16.6.1
+        version: 16.6.1
       pg:
         specifier: ^8.23.1
         version: 8.23.1
+      prisma:
+        specifier: ^7.10.1
+        version: 7.10.1(@types/node@22.15.30)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(magicast@0.3.5)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@5.9.2)
       reflect-metadata:
         specifier: ^0.2.2
         version: 0.2.2
@@ -124,9 +130,6 @@ importers:
       '@types/web-push':
         specifier: ^3.6.4
         version: 3.6.4
-      dotenv:
-        specifier: ^16.6.1
-        version: 16.6.1
       eslint:
         specifier: 9.33.0
         version: 9.33.0(jiti@2.7.0)
@@ -145,9 +148,6 @@ importers:
       prettier:
         specifier: 3.6.0
         version: 3.6.0
-      prisma:
-        specifier: ^7.10.1
-        version: 7.10.1(@types/node@22.15.30)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(magicast@0.3.5)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@5.9.2)
       source-map-support:
         specifier: ^0.5.21
         version: 0.5.21
@@ -221,15 +221,18 @@ importers:
         specifier: ~4.31.0
         version: 4.31.0(react-native@0.88.2(@babel/core@7.29.19)(@react-native/metro-config@0.88.2(@babel/core@7.29.19))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
     devDependencies:
+      '@types/jest':
+        specifier: ^30.0.0
+        version: 30.0.0
       '@types/react':
         specifier: 19.3.3
         version: 19.3.3
       jest:
         specifier: ^30.2.0
-        version: 30.5.2(@types/node@22.20.8)
+        version: 30.5.2(@types/node@22.20.8)(ts-node@10.9.2(@types/node@22.20.8)(typescript@6.0.3))
       jest-expo:
         specifier: ~58.0.16
-        version: 58.0.16(@babel/core@7.29.19)(@react-native/jest-preset@0.88.2(@babel/core@7.29.19)(react@19.3.0))(@types/react@19.3.3)(expo@58.1.3)(jest@30.5.2(@types/node@22.20.8))(react-native@0.88.2(@babel/core@7.29.19)(@react-native/metro-config@0.88.2(@babel/core@7.29.19))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
+        version: 58.0.16(@babel/core@7.29.19)(@react-native/jest-preset@0.88.2(@babel/core@7.29.19)(react@19.3.0))(@types/react@19.3.3)(expo@58.1.3)(jest@30.5.2(@types/node@22.20.8)(ts-node@10.9.2(@types/node@22.20.8)(typescript@6.0.3)))(react-native@0.88.2(@babel/core@7.29.19)(@react-native/metro-config@0.88.2(@babel/core@7.29.19))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
@@ -10207,7 +10210,7 @@ snapshots:
       jest-util: 30.5.1
       slash: 3.0.0
 
-  '@jest/core@30.5.2':
+  '@jest/core@30.5.2(ts-node@10.9.2(@types/node@22.15.30)(typescript@5.9.2))':
     dependencies:
       '@jest/console': 30.5.2
       '@jest/pattern': 30.5.0
@@ -10223,7 +10226,7 @@ snapshots:
       fast-json-stable-stringify: 2.1.0
       graceful-fs: 4.2.12
       jest-changed-files: 30.5.1
-      jest-config: 30.5.2(@types/node@22.20.8)
+      jest-config: 30.5.2(@types/node@22.20.8)(ts-node@10.9.2(@types/node@22.15.30)(typescript@5.9.2))
       jest-haste-map: 30.5.1
       jest-message-util: 30.5.1
       jest-regex-util: 30.5.0
@@ -10243,7 +10246,7 @@ snapshots:
       - supports-color
       - ts-node
 
-  '@jest/core@30.5.2(ts-node@10.9.2(@types/node@22.15.30)(typescript@5.9.2))':
+  '@jest/core@30.5.2(ts-node@10.9.2(@types/node@22.20.8)(typescript@6.0.3))':
     dependencies:
       '@jest/console': 30.5.2
       '@jest/pattern': 30.5.0
@@ -10259,7 +10262,7 @@ snapshots:
       fast-json-stable-stringify: 2.1.0
       graceful-fs: 4.2.12
       jest-changed-files: 30.5.1
-      jest-config: 30.5.2(@types/node@22.20.8)(ts-node@10.9.2(@types/node@22.15.30)(typescript@5.9.2))
+      jest-config: 30.5.2(@types/node@22.20.8)(ts-node@10.9.2(@types/node@22.20.8)(typescript@6.0.3))
       jest-haste-map: 30.5.1
       jest-message-util: 30.5.1
       jest-regex-util: 30.5.0
@@ -14709,15 +14712,15 @@ snapshots:
       - supports-color
       - ts-node
 
-  jest-cli@30.5.2(@types/node@22.20.8):
+  jest-cli@30.5.2(@types/node@22.20.8)(ts-node@10.9.2(@types/node@22.20.8)(typescript@6.0.3)):
     dependencies:
-      '@jest/core': 30.5.2
+      '@jest/core': 30.5.2(ts-node@10.9.2(@types/node@22.20.8)(typescript@6.0.3))
       '@jest/test-result': 30.5.2
       '@jest/types': 30.5.1
       chalk: 4.1.2
       exit-x: 0.2.2
       import-local: 3.2.0
-      jest-config: 30.5.2(@types/node@22.20.8)
+      jest-config: 30.5.2(@types/node@22.20.8)(ts-node@10.9.2(@types/node@22.20.8)(typescript@6.0.3))
       jest-util: 30.5.1
       jest-validate: 30.5.1
       yargs: 17.7.3
@@ -14760,37 +14763,6 @@ snapshots:
       - babel-plugin-macros
       - supports-color
 
-  jest-config@30.5.2(@types/node@22.20.8):
-    dependencies:
-      '@babel/core': 7.29.19
-      '@jest/get-type': 30.5.0
-      '@jest/pattern': 30.5.0
-      '@jest/test-sequencer': 30.5.2
-      '@jest/types': 30.5.1
-      babel-jest: 30.5.2(@babel/core@7.29.19)
-      chalk: 4.1.2
-      ci-info: 4.5.0
-      deepmerge: 4.3.1
-      glob: 13.0.7
-      graceful-fs: 4.2.12
-      jest-circus: 30.5.2
-      jest-docblock: 30.5.0
-      jest-environment-node: 30.5.2
-      jest-regex-util: 30.5.0
-      jest-resolve: 30.5.1
-      jest-runner: 30.5.2
-      jest-util: 30.5.1
-      jest-validate: 30.5.1
-      parse-json: 5.2.0
-      pretty-format: 30.5.1
-      slash: 3.0.0
-      strip-json-comments: 3.1.1
-    optionalDependencies:
-      '@types/node': 22.20.8
-    transitivePeerDependencies:
-      - babel-plugin-macros
-      - supports-color
-
   jest-config@30.5.2(@types/node@22.20.8)(ts-node@10.9.2(@types/node@22.15.30)(typescript@5.9.2)):
     dependencies:
       '@babel/core': 7.29.19
@@ -14819,6 +14791,38 @@ snapshots:
     optionalDependencies:
       '@types/node': 22.20.8
       ts-node: 10.9.2(@types/node@22.15.30)(typescript@5.9.2)
+    transitivePeerDependencies:
+      - babel-plugin-macros
+      - supports-color
+
+  jest-config@30.5.2(@types/node@22.20.8)(ts-node@10.9.2(@types/node@22.20.8)(typescript@6.0.3)):
+    dependencies:
+      '@babel/core': 7.29.19
+      '@jest/get-type': 30.5.0
+      '@jest/pattern': 30.5.0
+      '@jest/test-sequencer': 30.5.2
+      '@jest/types': 30.5.1
+      babel-jest: 30.5.2(@babel/core@7.29.19)
+      chalk: 4.1.2
+      ci-info: 4.5.0
+      deepmerge: 4.3.1
+      glob: 13.0.7
+      graceful-fs: 4.2.12
+      jest-circus: 30.5.2
+      jest-docblock: 30.5.0
+      jest-environment-node: 30.5.2
+      jest-regex-util: 30.5.0
+      jest-resolve: 30.5.1
+      jest-runner: 30.5.2
+      jest-util: 30.5.1
+      jest-validate: 30.5.1
+      parse-json: 5.2.0
+      pretty-format: 30.5.1
+      slash: 3.0.0
+      strip-json-comments: 3.1.1
+    optionalDependencies:
+      '@types/node': 22.20.8
+      ts-node: 10.9.2(@types/node@22.20.8)(typescript@6.0.3)
     transitivePeerDependencies:
       - babel-plugin-macros
       - supports-color
@@ -14873,19 +14877,19 @@ snapshots:
       jest-util: 30.5.1
       jest-validate: 30.5.1
 
-  jest-expo@58.0.16(@babel/core@7.29.19)(@react-native/jest-preset@0.88.2(@babel/core@7.29.19)(react@19.3.0))(@types/react@19.3.3)(expo@58.1.3)(jest@30.5.2(@types/node@22.20.8))(react-native@0.88.2(@babel/core@7.29.19)(@react-native/metro-config@0.88.2(@babel/core@7.29.19))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0):
+  jest-expo@58.0.16(@babel/core@7.29.19)(@react-native/jest-preset@0.88.2(@babel/core@7.29.19)(react@19.3.0))(@types/react@19.3.3)(expo@58.1.3)(jest@30.5.2(@types/node@22.20.8)(ts-node@10.9.2(@types/node@22.20.8)(typescript@6.0.3)))(react-native@0.88.2(@babel/core@7.29.19)(@react-native/metro-config@0.88.2(@babel/core@7.29.19))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0):
     dependencies:
       '@jest/create-cache-key-function': 30.5.1
       '@jest/globals': 30.5.2
       '@react-native/jest-preset': 0.88.2(@babel/core@7.29.19)(react@19.3.0)
       babel-jest: 30.5.2(@babel/core@7.29.19)
-      jest: 30.5.2(@types/node@22.20.8)
+      jest: 30.5.2(@types/node@22.20.8)(ts-node@10.9.2(@types/node@22.20.8)(typescript@6.0.3))
       jest-environment-jsdom: 30.5.2
       jest-environment-node: 30.5.2
       jest-mock: 30.5.2
       jest-snapshot: 30.5.2
       jest-watch-select-projects: 2.0.0
-      jest-watch-typeahead: 3.0.1(jest@30.5.2(@types/node@22.20.8))
+      jest-watch-typeahead: 3.0.1(jest@30.5.2(@types/node@22.20.8)(ts-node@10.9.2(@types/node@22.20.8)(typescript@6.0.3)))
       json5: 2.2.3
       lodash: 4.18.1
       react-native: 0.88.2(@babel/core@7.29.19)(@react-native/metro-config@0.88.2(@babel/core@7.29.19))(@types/react@19.3.3)(react@19.3.0)
@@ -15099,7 +15103,7 @@ snapshots:
   jest-util@30.5.1:
     dependencies:
       '@jest/types': 30.5.1
-      '@types/node': 22.20.8
+      '@types/node': 24.19.5
       chalk: 4.1.2
       ci-info: 4.5.0
       graceful-fs: 4.2.12
@@ -15129,11 +15133,11 @@ snapshots:
       chalk: 3.0.0
       prompts: 2.4.2
 
-  jest-watch-typeahead@3.0.1(jest@30.5.2(@types/node@22.20.8)):
+  jest-watch-typeahead@3.0.1(jest@30.5.2(@types/node@22.20.8)(ts-node@10.9.2(@types/node@22.20.8)(typescript@6.0.3))):
     dependencies:
       ansi-escapes: 7.3.0
       chalk: 5.6.2
-      jest: 30.5.2(@types/node@22.20.8)
+      jest: 30.5.2(@types/node@22.20.8)(ts-node@10.9.2(@types/node@22.20.8)(typescript@6.0.3))
       jest-regex-util: 30.5.0
       jest-watcher: 30.5.2
       slash: 5.1.0
@@ -15153,7 +15157,7 @@ snapshots:
 
   jest-worker@27.5.1:
     dependencies:
-      '@types/node': 22.20.8
+      '@types/node': 24.19.5
       merge-stream: 2.0.0
       supports-color: 8.1.1
 
@@ -15185,12 +15189,12 @@ snapshots:
       - supports-color
       - ts-node
 
-  jest@30.5.2(@types/node@22.20.8):
+  jest@30.5.2(@types/node@22.20.8)(ts-node@10.9.2(@types/node@22.20.8)(typescript@6.0.3)):
     dependencies:
-      '@jest/core': 30.5.2
+      '@jest/core': 30.5.2(ts-node@10.9.2(@types/node@22.20.8)(typescript@6.0.3))
       '@jest/types': 30.5.1
       import-local: 3.2.0
-      jest-cli: 30.5.2(@types/node@22.20.8)
+      jest-cli: 30.5.2(@types/node@22.20.8)(ts-node@10.9.2(@types/node@22.20.8)(typescript@6.0.3))
     transitivePeerDependencies:
       - '@types/node'
       - babel-plugin-macros
@@ -17437,6 +17441,25 @@ snapshots:
       typescript: 5.9.2
       v8-compile-cache-lib: 3.0.1
       yn: 3.1.1
+
+  ts-node@10.9.2(@types/node@22.20.8)(typescript@6.0.3):
+    dependencies:
+      '@cspotcode/source-map-support': 0.8.1
+      '@tsconfig/node10': 1.0.14
+      '@tsconfig/node12': 1.0.11
+      '@tsconfig/node14': 1.0.3
+      '@tsconfig/node16': 1.0.4
+      '@types/node': 22.20.8
+      acorn: 8.19.2
+      acorn-walk: 8.3.5
+      arg: 4.1.3
+      create-require: 1.1.1
+      diff: 4.0.4
+      make-error: 1.3.6
+      typescript: 6.0.3
+      v8-compile-cache-lib: 3.0.1
+      yn: 3.1.1
+    optional: true
 
   tsconfck@3.1.6(typescript@5.9.3):
     optionalDependencies:

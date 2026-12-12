@@ -23,7 +23,11 @@ const SUMMARY_SELECT = {
 
 type MemberRow = {
   role: WorkspaceRole;
-  workspace: { id: string; name: string; entitlements: { module: ModuleName }[] };
+  workspace: {
+    id: string;
+    name: string;
+    entitlements: { module: ModuleName }[];
+  };
 };
 
 const toSummary = (m: MemberRow): WorkspaceSummary => ({
@@ -60,7 +64,10 @@ export class WorkspacesService {
     return rows.map(toSummary);
   }
 
-  async summary(workspaceId: string, userId: string): Promise<WorkspaceSummary | null> {
+  async summary(
+    workspaceId: string,
+    userId: string,
+  ): Promise<WorkspaceSummary | null> {
     const row = await this.prisma.workspaceMember.findUnique({
       where: { workspaceId_userId: { workspaceId, userId } },
       select: SUMMARY_SELECT,

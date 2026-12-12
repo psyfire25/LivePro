@@ -16,6 +16,8 @@ export async function createTestApp(): Promise<{
   app: INestApplication;
   prisma: PrismaService;
 }> {
+  // Assigned once the module is built; the fake verifier below closes over it.
+  // eslint-disable-next-line prefer-const
   let prisma!: PrismaService;
   const fakeVerifier = {
     async verify(token?: string) {

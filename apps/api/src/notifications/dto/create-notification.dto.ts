@@ -1,6 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsString, IsEnum, IsOptional, IsObject } from 'class-validator';
-import { NotificationType, NotificationSeverity } from '../../generated/prisma/client';
+import {
+  NotificationType,
+  NotificationSeverity,
+} from '../../generated/prisma/client';
 
 export class CreateNotificationDto {
   @ApiProperty()

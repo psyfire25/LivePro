@@ -47,12 +47,12 @@ describe('NotificationsController', () => {
   });
 
   it('accepts "me"', () => {
-    controller.getUnreadCount(alice, 'me');
+    void controller.getUnreadCount(alice, 'me');
     expect(svc.getUnreadCount).toHaveBeenCalledWith(alice.id);
   });
 
   it('scopes updates to the caller', () => {
-    controller.markAsRead(alice, 'n1');
+    void controller.markAsRead(alice, 'n1');
     expect(svc.markAsRead).toHaveBeenCalledWith('n1', alice.id);
   });
 
@@ -86,7 +86,7 @@ describe('NotificationsController', () => {
 
   it('subscribes push for the caller, not a body userId', () => {
     const sub = { endpoint: 'https://push', keys: { p256dh: 'a', auth: 'b' } };
-    controller.subscribeToPush(alice, { subscription: sub });
+    void controller.subscribeToPush(alice, { subscription: sub });
     expect(svc.subscribeToPush).toHaveBeenCalledWith(alice.id, sub);
   });
 });

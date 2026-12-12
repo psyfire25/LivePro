@@ -1,212 +1,80 @@
-# LivePro — Live Event Management Platform
+# LivePro
 
-LivePro is a modern, scalable event-management system built as a Turborepo monorepo.  
-It contains multiple specialized Next.js applications, a NestJS API backend, shared UI libraries, reusable utilities, and a PostgreSQL database—designed to run together as a cohesive platform for managing the full lifecycle of live events.
+Software for running live events. One workspace covers production (events,
+stages, run of show, tasks), staffing (crew, shifts, requests), talent, finance
+and, soon, traders (point of sale and stock for the businesses trading at an
+event). It runs on the web and on iOS and Android.
 
----
-
-## 📦 Monorepo Architecture
-
-LivePro uses **Turborepo** with **pnpm workspaces** to manage multiple applications and shared packages:
+## What's in the repo
 
 ```
-/apps
-  /web          → public-facing app
-  /production   → event production tools
-  /staffing     → staffing & crew scheduling
-  /talent       → artist & talent management
-  /finance      → budgeting, quotes, invoices
-  /docs         → documentation site
-  /api          → NestJS backend
-
-/packages
-  /ui           → shared Tailwind + shadcn UI components
-  /config       → TypeScript, ESLint, Tailwind configs
-  /api-types    → OpenAPI-generated client types
-  /motion       → shared motion/animation helpers
-  /auth         → shared auth utilities and middleware
+apps/
+  api/      NestJS 11 + Prisma 7 + Postgres. The only backend; owns all data and permissions.
+  web/      Next.js 16 app: landing page, onboarding and every module, scoped per workspace.
+  mobile/   Expo (SDK 58) app for crew on the move: shifts, events, run of show, tasks.
+packages/
+  core/     Typed API client and shared types, used by web and mobile.
+  ui/       Shared React components and the light/dark theme tokens (--lp-*).
+  motion/   Small animation helpers.
+  eslint-config, typescript-config, tailwind-config, test-config
+docs/       Project review and decisions.
 ```
 
-Each app runs independently during development using Turborepo task pipelines and shared caching.
+Auth is Clerk. The web and mobile apps send the Clerk session token to the API,
+which verifies it, creates a local user on first sight, and checks workspace
+membership and role (Staff < Lead < Manager < Director) on every request.
 
----
+## Getting started
 
-## 🚀 Tech Stack
+Requirements: Node 22.13+ (24 recommended), pnpm 10 (`corepack enable`), Postgres 16+.
 
-### Frontend
-- Next.js 15 (Turbopack)
-- TypeScript 5.9
-- Tailwind CSS v4
-- shadcn/ui shared component system  
-- Clerk authentication  
-- OpenAPI-typed API client
-
-### Backend
-- NestJS (modular architecture)
-- Prisma ORM
-- PostgreSQL
-- OpenAPI/Swagger schema generation
-
-### Infrastructure
-- Docker Compose (PostgreSQL)
-- pnpm + Turborepo
-- ESLint + Prettier
-- Jest for backend tests
-
----
-
-## 🔧 Development
-
-Install dependencies:
-
-```sh
+```bash
 pnpm install
+cp apps/api/.env.example apps/api/.env      # DATABASE_URL, CLERK_SECRET_KEY
+cp apps/web/.env.example apps/web/.env.local # Clerk publishable key, API URL
+pnpm db:migrate                              # apply migrations to your database
+pnpm dev                                     # API on :3333, web on :3000
 ```
 
-Start the full stack:
+Mobile: see [apps/mobile/README.md](apps/mobile/README.md).
 
-```sh
-pnpm dev
+### With Docker
+
+```bash
+cp .env.example .env    # Clerk keys
+docker compose up --build
 ```
 
-Default application ports:
+This starts Postgres, the API (migrations run on start) and the web app on
+http://localhost:3000.
 
-- Web: **3001**
-- Docs: **3000**
-- Production: **3010**
-- Talent: **3020**
-- Staffing: **3030**
-- Finance: **3040**
-- API (NestJS): **3333**
+## Everyday commands
 
----
+| Command | What it does |
+| --- | --- |
+| `pnpm dev` | API and web in watch mode |
+| `pnpm check-types` | TypeScript across the repo |
+| `pnpm lint` | ESLint across the repo |
+| `pnpm test` | Unit tests (Jest for API and mobile, Vitest elsewhere) |
+| `pnpm test:integration` | API tests against a real Postgres (`DATABASE_URL`) |
+| `pnpm -F web test:e2e` | Playwright against the web app |
+| `pnpm db:migrate` | Create/apply a migration after editing `apps/api/prisma/schema.prisma` |
+| `pnpm db:studio` | Browse the database |
 
-## 🗄 Database
+CI (`.github/workflows/ci.yml`) runs all of the above, bundles the mobile app
+and builds both Docker images.
 
-LivePro uses **PostgreSQL** with Prisma.
+## Deploying
 
-Start the database using Docker:
+- **API**: `dockerfile.api`. It runs `prisma migrate deploy` before starting.
+  It needs `DATABASE_URL`, `CLERK_SECRET_KEY` and `CORS_ORIGINS`, the web
+  app's origin(s). `fly.toml` is set up for Fly.io.
+- **Web**: `dockerfile.web` (Next standalone output), or any Next.js host such as
+  Vercel. `NEXT_PUBLIC_*` values are baked in at build time; `CLERK_SECRET_KEY`
+  is read at runtime.
+- **Mobile**: EAS Build when you're ready for TestFlight and Play testing.
 
-```sh
-docker compose up -d
-```
+## Status
 
-Apply migrations:
-
-```sh
-pnpm prisma:migrate
-```
-
-Generate Prisma client:
-
-```sh
-pnpm prisma:generate
-```
-
----
-
-## 🔐 Authentication
-
-All frontend apps integrate **Clerk** for:
-
-- User authentication
-- Role-based access control
-- Workspace scoping
-- Shared middleware for public/private routes
-
----
-
-## 📚 Documentation
-
-- API documentation is available via Swagger:
-
-```
-http://localhost:3333/api
-```
-
-- Additional documentation lives in `/apps/docs`.
-
----
-
-## 🧪 Testing
-
-Backend tests (Jest):
-
-```sh
-pnpm api:test
-```
-
-Integration and E2E tests are planned for frontend applications.
-
----
-
-## 📁 Environment Variables
-
-Each app requires its own `.env` file.  
-A template is provided: **`.env.example`**
-
-Copy it:
-
-```sh
-cp .env.example .env
-```
-
-Common variables include:
-
-- Database URL
-- Clerk keys
-- API URLs
-
----
-
-## 🧱 Shared Packages
-
-### UI Library (`packages/ui`)
-Shared design system based on Tailwind v4 and shadcn/ui.
-
-### API Types (`packages/api-types`)
-Generated TypeScript bindings from the NestJS OpenAPI schema.
-
-### Utils & Config
-Shared helpers and configuration packages for ESLint, Prettier, Tailwind, and TypeScript.
-
----
-
-## 📦 Deployment (Planned)
-
-Upcoming work includes:
-
-- Full Docker Compose stack (API + frontend + PostgreSQL)
-- GitHub Actions CI/CD
-- Production Docker images
-- Database backup strategy
-
----
-
-## 🛠 Roadmap & Improvements
-
-### High Priority
-- Align Next.js versions across all apps  
-- Remove unused files (e.g., `production.zip`)  
-- Add shared API client library  
-- Improve environment variable handling  
-
-### Medium Priority
-- Add Husky + lint-staged  
-- Expand OpenAPI documentation  
-- Add integration tests for frontends  
-- Add full-stack Docker setup  
-
-### Low Priority
-- Centralize shared validation schemas  
-- Add Storybook for UI documentation  
-- Add analytics and monitoring  
-
----
-
-## 📘 Summary
-
-LivePro is a well-structured, modern monorepo designed for the full workflow of live event production.  
-With multiple specialized apps, a typed API, a shared UI system, and scalable architecture, it forms a strong foundation for a professional-grade events platform.
-
-Documentation, testing, version alignment, and deployment will elevate it to production quality.
+See [docs/REVIEW-2026-12.md](docs/REVIEW-2026-12.md) for the review, the
+decisions made since, and what's next.

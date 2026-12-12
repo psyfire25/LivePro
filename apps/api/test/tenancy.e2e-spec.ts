@@ -103,9 +103,17 @@ describe('Tenant isolation (e2e)', () => {
   it('workspace summaries carry role and modules', async () => {
     const list = await http().get('/workspaces').set(as(alice)).expect(200);
     expect(list.body).toEqual([
-      { id: aliceWs, name: 'Alice Co', role: 'DIRECTOR', modules: ['PRODUCTION'] },
+      {
+        id: aliceWs,
+        name: 'Alice Co',
+        role: 'DIRECTOR',
+        modules: ['PRODUCTION'],
+      },
     ]);
-    const bobView = await http().get(`/workspaces/${aliceWs}`).set(as(bob)).expect(200);
+    const bobView = await http()
+      .get(`/workspaces/${aliceWs}`)
+      .set(as(bob))
+      .expect(200);
     expect(bobView.body.role).toBe('STAFF');
     await http().get(`/workspaces/${aliceWs}`).set(as(mallory)).expect(404);
     const me = await http().get('/me').set(as(alice)).expect(200);

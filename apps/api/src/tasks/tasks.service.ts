@@ -2,7 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskStatusDto } from './dto/update-task-status.dto';
-import { TaskPriority, TaskStatus } from '../generated/prisma/client';
+import { TaskPriority } from '../generated/prisma/client';
 
 @Injectable()
 export class TasksService {

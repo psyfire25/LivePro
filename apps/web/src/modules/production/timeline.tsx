@@ -52,7 +52,10 @@ export function Timeline({
     const delta = Math.round((((e.clientX - d.x) / surface.current.clientWidth) * range.total) / SNAP) * SNAP;
     let start = d.mode === "end" ? d.start : d.start + delta;
     let end = d.mode === "start" ? d.end : d.end + delta;
-    if (end - start < SNAP) (d.mode === "start" ? (start = end - SNAP) : (end = start + SNAP));
+    if (end - start < SNAP) {
+      if (d.mode === "start") start = end - SNAP;
+      else end = start + SNAP;
+    }
     setItems((cur) => cur.map((i) => (i.id === d.id ? { ...i, startAt: new Date(start).toISOString(), endAt: new Date(end).toISOString() } : i)));
   }
 

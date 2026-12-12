@@ -68,6 +68,8 @@ describe('WorkspacesController', () => {
 
   it('404s a workspace the caller is not in', async () => {
     svc.summary.mockResolvedValue(null);
-    await expect(controller.get(alice, 'w9')).rejects.toThrow('Workspace not found');
+    await expect(controller.get(alice, 'w9')).rejects.toThrow(
+      'Workspace not found',
+    );
   });
 });

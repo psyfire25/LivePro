@@ -1,7 +1,7 @@
 import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { createClerkClient, verifyToken } from '@clerk/backend';
 import { PrismaService } from '../../prisma/prisma.service';
-import { allowedOrigins } from './origins';
+import { allowedOrigins, isAuthorizedParty } from './origins';
 
 /**
  * Verifies Clerk session tokens and makes sure the caller exists as a local `User`
@@ -31,12 +31,15 @@ export class TokenVerifierService {
     }
     let userId: string;
     try {
-      const origins = allowedOrigins();
+      // azp is checked here rather than via Clerk's authorizedParties option,
+      // which also rejects tokens with no azp: native (mobile) sessions have none.
       const payload = await verifyToken(token, {
         secretKey: this.secretKey,
         jwtKey: this.jwtKey,
-        authorizedParties: origins.length ? origins : undefined,
       });
+      if (!isAuthorizedParty(payload.azp, allowedOrigins())) {
+        throw new Error('azp not allowed');
+      }
       userId = payload.sub;
     } catch {
       throw new UnauthorizedException('Invalid or expired token');
