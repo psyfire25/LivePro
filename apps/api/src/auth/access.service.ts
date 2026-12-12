@@ -3,7 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { WorkspaceRole } from '../generated/prisma/client';
+import { ModuleName, WorkspaceRole } from '../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 
 const RANK: Record<WorkspaceRole, number> = {
@@ -43,6 +43,29 @@ export class AccessService {
       throw new ForbiddenException(`Requires ${minRole} role or higher`);
     }
     return m.role;
+  }
+
+  /**
+   * Like assertWorkspace, and also requires the workspace to have `module`
+   * switched on. A missing module answers 404, the same as a missing workspace.
+   */
+  async assertModule(
+    userId: string,
+    workspaceId: string,
+    module: ModuleName,
+    minRole: WorkspaceRole = 'STAFF',
+  ): Promise<WorkspaceRole> {
+    const role = await this.assertWorkspace(userId, workspaceId, minRole);
+    const ent = await this.prisma.moduleEntitlement.findUnique({
+      where: { workspaceId_module: { workspaceId, module } },
+      select: { status: true },
+    });
+    if (!ent || ent.status !== 'active') {
+      throw new NotFoundException(
+        `${module} is not enabled for this workspace`,
+      );
+    }
+    return role;
   }
 
   /** Checks the caller can access the event's workspace; returns its workspaceId. */

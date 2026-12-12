@@ -11,6 +11,7 @@ import { WorkspacesModule } from './workspaces/workspaces.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { StaffingModule } from './staffing/staffing.module';
 import { AuthModule } from './auth/auth.module';
+import { TradersModule } from './traders/traders.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { AuthModule } from './auth/auth.module';
     WorkspacesModule,
     NotificationsModule,
     StaffingModule,
+    TradersModule,
   ],
   controllers: [AppController, MeController],
   providers: [AppService],
