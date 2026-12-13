@@ -40,6 +40,18 @@ table{width:100%;border-collapse:collapse;background:var(--panel)}
 th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
 th{background:var(--plum);color:#fbeee6}
 td:first-child{font-weight:700}
+.calc{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;margin-top:18px}
+@media(max-width:820px){.calc{grid-template-columns:minmax(0,1fr)}}
+#calc-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+label{display:grid;gap:6px;font-weight:600;font-size:14px}
+input{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input:focus-visible{outline:3px solid var(--red);outline-offset:1px}
+.res{background:var(--plum);color:#fbeee6;border-radius:16px;padding:20px;align-self:start}
+.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #53304a}
+.row b{font-weight:700;white-space:nowrap}.row.neg b{color:#ff9d8c}
+.tot{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-top:14px}
+.tot strong{font-family:"Archivo Black",sans-serif;font-weight:400;font-size:clamp(28px,4vw,40px);color:var(--sun)}
+.res p{color:#e0ccd7;font-size:14px;margin:10px 0 0}
 .alt{background:var(--plum);color:#fbeee6}.alt .card{background:#3a1830;border-color:#53304a}.alt .card p{color:#e0ccd7}.alt h3{color:var(--sun)}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:700}.stack td:empty{display:none}}
 </style>
@@ -50,13 +62,13 @@ td:first-child{font-weight:700}
 <header class="band">
   <div class="wrap">
     <h1>Festival outreach kit: first year free on a three‑year agreement</h1>
-    <p>Internal. Everything needed to send the founding partner offer to festivals: the email sequence, a LinkedIn note, a call script, objection answers, and the terms to settle before anything goes out.</p>
+    <p>Internal. Everything needed to send the founding partner offer to festivals: the email sequence, a LinkedIn note, a call script, objection answers, a value calculator, and the terms to settle before anything goes out.</p>
     <p class="note"><b>Before sending:</b> agree the annual licence price for years two and three, define “net trader sales”,  confirm the 31 March 2027 deadline, and have the three‑year agreement reviewed. Words in CAPITALS in the templates are the fields to fill per festival.</p>
   </div>
 </header>
 
 <nav class="scroll" aria-label="Sections">
-  <a href="#emails">Email sequence</a><a href="#social">LinkedIn</a><a href="#call">Call script</a><a href="#objections">Objections</a><a href="#terms">Terms to settle</a><a href="#targets">Who to target</a>
+  <a href="#emails">Email sequence</a><a href="#social">LinkedIn</a><a href="#call">Call script</a><a href="#objections">Objections</a><a href="#value">Value calculator</a><a href="#terms">Terms to settle</a><a href="#targets">Who to target</a>
 </nav>
 
 <section id="emails" class="band">
@@ -65,7 +77,7 @@ td:first-child{font-weight:700}
     <div class="seq">
       <div><b>Day 1</b>Offer email with brochure link</div>
       <div><b>Day 4</b>Short nudge on the free year</div>
-      <div><b>Day 10</b>Show‑day angle, new value</div>
+      <div><b>Day 10</b>Revenue angle: trader takings</div>
       <div><b>Day 21</b>Deadline and close the loop</div>
     </div>
     <div id="tpls"></div>
@@ -104,6 +116,32 @@ td:first-child{font-weight:700}
   </div>
 </section>
 
+<section id="value" class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>Value calculator for sales calls</h2>
+    <p>Internal. Fill in a festival's own numbers during discovery to see year‑one value. The starting figures are examples only. The LivePro trader share is counted as a cost so the result is honest if the festival checks it.</p>
+    <div class="calc">
+      <form id="calc-f">
+        <label>Trader sales on site, £ per year<input id="c-sales" type="number" min="0" step="1000" value="1500000"></label>
+        <label>Festival's commission on trader sales, %<input id="c-comm" type="number" min="0" max="100" step="0.5" value="15"></label>
+        <label>Takings undeclared today, % (their estimate)<input id="c-und" type="number" min="0" max="100" step="0.5" value="5"></label>
+        <label>Software and tools retired, £ per year<input id="c-sw" type="number" min="0" step="500" value="12000"></label>
+        <label>Team hours a week on admin and chasing<input id="c-hrs" type="number" min="0" step="1" value="60"></label>
+        <label>Weeks of planning and delivery<input id="c-wks" type="number" min="0" step="1" value="20"></label>
+        <label>Cost per hour, £<input id="c-rate" type="number" min="0" step="1" value="25"></label>
+        <label>Share of that time LivePro saves, %<input id="c-save" type="number" min="0" max="100" step="5" value="30"></label>
+        <label>Crew cost, £ per year<input id="c-crew" type="number" min="0" step="1000" value="200000"></label>
+        <label>Crew cost saved by better rostering, %<input id="c-crews" type="number" min="0" max="100" step="1" value="3"></label>
+      </form>
+      <div class="res" aria-live="polite">
+        <div id="c-rows"></div>
+        <div class="tot"><span>Year‑one net value</span><strong id="c-net"></strong></div>
+        <p id="c-note"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="targets" class="band alt">
   <div class="wrap">
     <h2>Who to send it to</h2>
@@ -115,41 +153,42 @@ td:first-child{font-weight:700}
 {
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const emails=[
-{t:'Email 1 · The offer',s:'Subject: FESTIVAL NAME: your first year of LivePro, licence-free',b:`Hi FIRST NAME,
+{t:'Email 1 · The offer',s:'Subject: FESTIVAL NAME: cut running costs, earn more per pitch',b:`Hi FIRST NAME,
 
-Running FESTIVAL NAME means stage schedules, crew rosters, supplier lists and show-day calls spread across spreadsheets, group chats and too many logins.
+Two questions about FESTIVAL NAME: how much does it cost to run the planning in spreadsheets, rota tools and group chats? And do you know what every trader on site actually took last year?
 
-LivePro puts all of it in one workspace your whole team shares: run of show for every stage, crew shifts and staffing requests, artists, budgets and invoices, and alerts that reach the right people when a changeover moves.
+LivePro answers both. It runs your festival from pre-production to settlement in one workspace, and every trader sale on site goes through it. That means:
 
-We're signing a small group of founding partner festivals, and the offer is simple:
+• Less spent running the event: fewer tools, fewer hours chasing, crew sized to each shift
+• More from your traders: commission on every recorded sale, and pitch fees set on real takings
+• Settlements ready when trading closes, not weeks later
+
+We're signing a small group of founding partner festivals:
 
 • No licence fee for your first 12 months, from the day you go live
 • Your licence price for years two and three is locked when you sign
-• Onboarding, data import and team training are included
-• All trader sales run through LivePro, so you see live takings for every stall
-
-That's a third off your licence fees over three years, with no price rises.
+• Onboarding, data import and team training included
 
 Here's the one-page overview: BROCHURE LINK
 
-Worth a 30-minute demo before your 2027 planning ramps up?
+In a 30-minute demo we'll work through your own numbers. Worth a look before 2027 planning ramps up?
 
 Best,
 YOUR NAME
 LivePro`},
-{t:'Email 2 · Nudge',s:'Subject: Re: FESTIVAL NAME: your first year of LivePro, licence-free',b:`Hi FIRST NAME,
+{t:'Email 2 · Nudge',s:'Subject: Re: FESTIVAL NAME: cut running costs, earn more per pitch',b:`Hi FIRST NAME,
 
-Just bringing this back to the top of your inbox. The short version: a full festival season on LivePro with no licence fee, and a locked price after that.
+Just bringing this back to the top of your inbox. The short version: lower running costs, more from your traders, and a full season on LivePro with no licence fee.
 
 If someone else on your team looks after production or crew planning, I'd be grateful if you could point me their way.
 
 Best,
 YOUR NAME`},
-{t:'Email 3 · Show day',s:'Subject: When the headliner runs 20 minutes late',b:`Hi FIRST NAME,
+{t:'Email 3 · Revenue',s:'Subject: What did your best pitch take last year?',b:`Hi FIRST NAME,
 
-Picture the main stage running 20 minutes behind at FESTIVAL NAME. Today, how many calls, radios and messages does it take before the changeover crew, the next act's team and the curfew lead all know?
+Most festivals can't say for sure what each trader turned over, which pitches earn the most, or how much commission went undeclared.
 
-In LivePro you change the run of show once, and every affected team gets the alert on their phone.
+With every trader sale at FESTIVAL NAME running through LivePro, you'd see takings live by trader, area and day. You'd collect commission on every sale, price next year's pitches on real numbers, and move traders to where they sell most.
 
 Our founding partner offer still stands: no licence fee for your first year on a three-year agreement, your price locked from year two. Overview here: BROCHURE LINK
 
@@ -174,8 +213,8 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button[d
 
 const call=[
 ['Open, 1 min','Who you are, why you called them specifically, and ask whether now is a fair time.'],
-['Find the pain, 3 min','How do you run the stage schedule today? How does crew find out about shift changes? What broke last season?'],
-['Show the fix, 3 min','Tie each answer to one feature: run of show, rosters and staffing requests, show‑day alerts.'],
+['Find the money, 3 min','What tools do you pay for to plan the festival? How many people spend how long chasing schedules and crew? Do you take commission from traders, and do you trust the declared takings? What did crew overstaffing or a curfew overrun cost last year?'],
+['Show the value, 3 min','Tie each answer to a saving or a revenue gain, and put their own numbers into the value calculator in this kit.'],
 ['Make the offer, 2 min','No licence fee for 12 months from go‑live, price locked for years two and three, onboarding included. All trader sales run through LivePro; sell the live takings view as the benefit. Cover the 2% of net trader sales, paid by the festival, when you walk through terms. If asked, answer straight: it applies every year, including year one.'],
 ['Book the next step, 1 min','Diary a 30‑minute demo with whoever owns production and crew. Send the brochure link straight after.']];
 document.getElementById('call-steps').innerHTML=call.map(([h,p])=>`<div class="card"><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('');
@@ -212,6 +251,26 @@ const tg=[
 ['How to send','Send one by one with the festival name and a real detail about them. In the UK, business emails to named roles are allowed if every email says how to opt out; keep a do‑not‑contact list.'],
 ['What to track','Sent, opened, replied, demo booked, proposal, signed. A simple spreadsheet is enough for the first fifty festivals.']];
 document.getElementById('tg').innerHTML=tg.map(([h,p])=>`<div class="card"><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('');
+
+const gbp=n=>(n<0?'−':'')+'£'+Math.round(Math.abs(n)).toLocaleString('en-GB');
+const v=id=>Math.max(0,parseFloat(document.getElementById(id).value)||0);
+const calcRun=()=>{
+  const sales=v('c-sales'),comm=v('c-comm')/100,und=v('c-und')/100;
+  const rows=[
+    ['Commission recovered on undeclared takings',sales*und*comm],
+    ['Software and tools retired',v('c-sw')],
+    ['Team time saved',v('c-hrs')*v('c-wks')*v('c-rate')*v('c-save')/100],
+    ['Crew cost saved',v('c-crew')*v('c-crews')/100],
+    ['Licence fee, year one',0],
+    ['LivePro trader share, 2% of net trader sales',-0.02*sales]];
+  document.getElementById('c-rows').innerHTML=rows.map(([l,n])=>`<div class="row${n<0?' neg':''}"><span>${esc(l)}</span><b>${gbp(n)}</b></div>`).join('');
+  const net=rows.reduce((a,r)=>a+r[1],0);
+  document.getElementById('c-net').textContent=gbp(net);
+  document.getElementById('c-note').textContent=net<0?'On these numbers the 2% costs more than the festival saves in year one. Look harder at commission and crew, or reconsider whether this festival is a fit.':'Years two and three add the locked licence fee as a cost; the savings and commission gains repeat each year.';
+};
+document.getElementById('calc-f').addEventListener('input',calcRun);
+document.getElementById('calc-f').addEventListener('submit',e=>e.preventDefault());
+calcRun();
 }
 </script>
 </body>

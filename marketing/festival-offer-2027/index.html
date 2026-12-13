@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LivePro festival offer</title>
-<meta name="claude:search" content="A one-page marketing brochure for LivePro, a live event management platform, aimed at festival organisers. It explains production, staffing, talent and finance tools and presents a founding-partner offer: the first year licence-free on a three-year agreement, with all trader sales running through LivePro and the festival paying 2% of net trader sales. Bold red and plum poster style with an illustrated festival main stage at dusk.">
+<meta name="claude:search" content="A one-page marketing brochure for LivePro, a live event management platform, aimed at festival organisers. It focuses on how the platform cuts running costs and grows trader revenue, covers pre-production, production, staffing, talent, finance and trader sales, and presents a founding-partner offer: the first year licence-free on a three-year agreement, with all trader sales running through LivePro and the festival paying 2% of net trader sales. Bold red and plum poster style with an illustrated festival main stage at dusk.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -48,6 +48,9 @@ nav a{color:#fbeee6;text-decoration:none;font-size:15px}nav a:hover{color:var(--
 
 /* day */
 .day{background:var(--plum);color:#fbeee6}
+.gains{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px 32px;margin-top:28px}
+.gains div{border-top:3px solid var(--red);padding-top:14px}.day .gains div{border-color:var(--sun)}
+.gains p{color:var(--soft);font-size:16px;margin:0}.day .gains p{color:#e6d2dd}.day h3{color:var(--sun)}.day>.wrap>p{color:#e6d2dd}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;margin-top:28px;border-top:4px solid var(--sun)}
 .steps div{padding:20px 20px 4px 0;position:relative}
 .steps div::before{content:"";position:absolute;top:-12px;left:0;width:20px;height:20px;border-radius:50%;background:var(--sun)}
@@ -94,15 +97,15 @@ footer p{max-width:none;margin:0}
 
 <nav>
   <b>Live<i>Pro</i></b>
-  <a href="#platform">Platform</a><a href="#festival-day">Festival day</a><a href="#offer">The offer</a><a href="#faq">FAQ</a>
+  <a href="#save">Save</a><a href="#earn">Earn</a><a href="#platform">Platform</a><a href="#offer">The offer</a><a href="#faq">FAQ</a>
   <a class="cta" href="#claim">Claim your free year</a>
 </nav>
 
 <header class="hero band">
   <div class="wrap">
     <div>
-      <h1>Run your whole festival from one place. No licence fee for year one.</h1>
-      <p>LivePro brings production, staffing, talent, finance, trader sales and show‑day alerts into a single workspace your whole team shares. Sign a three‑year founding partner agreement and your first season's licence is on us.</p>
+      <h1>Spend less running your festival. Earn more from every pitch.</h1>
+      <p>LivePro runs your festival from pre‑production to settlement in one workspace: production, crew, talent, finance and every trader sale on site. Cut the cost of running the event, see what really sells, and pay no licence fee in year one.</p>
       <div class="deal">
         <div><strong>£0</strong><span>licence fee for 12 months</span></div>
         <div><strong>3 years</strong><span>price locked at signing</span></div>
@@ -164,37 +167,55 @@ footer p{max-width:none;margin:0}
   </div>
 </header>
 
+<section id="save" class="band">
+  <div class="wrap">
+    <h2>Where LivePro saves you money</h2>
+    <p>Every festival leaks money in the gaps between tools, teams and suppliers. LivePro closes them, from the first pre‑production meeting to the last settlement.</p>
+    <div class="gains">
+      <div><h3>Retire the patchwork</h3><p>One workspace replaces the planning spreadsheets, rota tools, shared drives and group chats you pay for and juggle today.</p></div>
+      <div><h3>Give your team hours back</h3><p>No more chasing crew, re‑sending schedules or copying the same details between tools.</p></div>
+      <div><h3>Crew sized to the day</h3><p>See rostered against needed for every shift, so you stop booking extra crew just in case.</p></div>
+      <div><h3>Fewer show‑day overruns</h3><p>Changeover and curfew alerts reach the right people in time, cutting the risk of breaches and the penalties that can follow.</p></div>
+      <div><h3>No double bookings</h3><p>Suppliers, kit and contractors sit against the event and dates they're booked for, from pre‑production to load‑out.</p></div>
+      <div><h3>Close out in days, not weeks</h3><p>Trader settlements and budgets are ready when trading ends, with every transaction already recorded.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="earn" class="band day">
+  <div class="wrap">
+    <h2>Where LivePro grows your revenue</h2>
+    <p>With every trader sale on site running through LivePro, you see your festival's trading as it happens, and you can act on it.</p>
+    <div class="gains">
+      <div><h3>Commission on every sale</h3><p>If you take a share of trader takings, you now collect it on every recorded sale. No under‑declared tills.</p></div>
+      <div><h3>Price pitches on real takings</h3><p>Know what each pitch and area actually turns over, and set next year's fees on evidence.</p></div>
+      <div><h3>Best traders in the best spots</h3><p>Live takings by area and day show where demand is, so you place and add traders where they sell most.</p></div>
+      <div><h3>Fix it while it's happening</h3><p>Spot a stall selling out or an area going quiet while there's still time to act.</p></div>
+      <div><h3>Sign partners with figures</h3><p>Show drinks, food and brand partners real numbers when you sign them for next year.</p></div>
+      <div><h3>Rebook earlier</h3><p>Next season starts from this year's data, so trader and partner bookings open sooner.</p></div>
+    </div>
+  </div>
+</section>
+
 <section id="platform" class="band">
   <div class="wrap">
-    <h2>One platform for everything behind the stage</h2>
-    <p>Festivals run on spreadsheets, group chats and a dozen logins. LivePro replaces them with one shared workspace, where each team gets the tools it needs and everyone sees the same live picture.</p>
+    <h2>One platform, from pre‑production to load‑out</h2>
+    <p>Festivals run on spreadsheets, group chats and a dozen logins. LivePro replaces them with one shared workspace, where each team gets the tools it needs, role‑based access keeps the right people in the right places, and everyone sees the same live picture.</p>
     <div class="mods">
       <div class="mod wide"><h3>Trader sales<small>Every sale on site, recorded live</small></h3>
-        <ul><li>Every trader sale at your festival runs through LivePro</li><li>Live takings by trader, area and day</li><li>A complete record of every transaction for settlements and disputes</li><li>Settlement figures ready the moment trading closes</li></ul></div>
+        <ul><li>Every trader sale at your festival runs through LivePro</li><li>Live takings by trader, area and day</li><li>A complete record of every transaction for settlements and disputes</li><li>Settlement figures ready the moment trading closes</li><li>Takings compared across pitches, areas, days and years</li></ul></div>
+      <div class="mod"><h3>Pre‑production<small>From first booking to build week</small></h3>
+        <ul><li>Plan the event long before anyone arrives on site</li><li>Timelines, deadlines and owners for every workstream</li><li>Suppliers, contractors and kit lined up in one place</li></ul></div>
       <div class="mod"><h3>Production<small>Stages, schedules, tasks</small></h3>
         <ul><li>Every event, stage and area in one place</li><li>Run of show with doors, performances, changeovers and curfews</li><li>Tasks with owners, priorities and deadlines</li><li>Supplier and contact book linked to each event</li></ul></div>
       <div class="mod"><h3>Staffing<small>Crew, rosters, shifts</small></h3>
         <ul><li>Crew roster and role assignments per event</li><li>Shift scheduling across every day of the festival</li><li>Staffing requests with approval tracking</li><li>Everyone sees their own shifts and calls</li></ul></div>
       <div class="mod"><h3>Show‑day alerts<small>Notifications that reach people</small></h3>
         <ul><li>Push and in‑app notifications to the right team</li><li>Severity levels so urgent calls stand out</li><li>Schedule and task changes reach crew instantly</li></ul></div>
-      <div class="mod"><h3>Workspaces and roles<small>Secure by default</small></h3>
-        <ul><li>One workspace per festival or company</li><li>Role‑based access for owners, managers and crew</li><li>Turn modules on as your team needs them</li></ul></div>
       <div class="mod"><h3>Talent<small>Artists and performers</small></h3>
         <ul><li>Artist and talent records in one place</li><li>Performers linked to stages and set times</li><li>Everything for each act alongside the run of show</li></ul></div>
       <div class="mod"><h3>Finance<small>Budgets, quotes, invoices</small></h3>
         <ul><li>Event budgets your team can see and track</li><li>Quotes and invoices for suppliers and services</li><li>Costs kept beside the event they belong to</li></ul></div>
-    </div>
-  </div>
-</section>
-
-<section id="festival-day" class="band day">
-  <div class="wrap">
-    <h2>Your festival season, start to finish</h2>
-    <div class="steps">
-      <div><h3>Plan</h3><p>Build stages, the run of show and the task list months out. Suppliers and contacts sit right beside the event they serve.</p></div>
-      <div><h3>Crew up</h3><p>Raise staffing requests, approve them and roster every shift. Crew see their own calls without chasing anyone.</p></div>
-      <div><h3>Show days</h3><p>Changeovers, curfews and late changes go out as alerts to exactly the people who need them.</p></div>
-      <div><h3>Wrap and repeat</h3><p>Next year starts from this year's workspace, not a blank spreadsheet. That is where three years pays off.</p></div>
     </div>
   </div>
 </section>
@@ -243,6 +264,7 @@ footer p{max-width:none;margin:0}
   <div class="wrap">
     <h2>Questions festivals ask</h2>
     <details><summary>Is the first year really free?</summary><p>The licence is. You pay no licence fee for the first 12 months from go‑live, and onboarding and training are included. Our 2% of net trader sales applies from the start.</p></details>
+    <details><summary>How much will we save?</summary><p>It depends on your festival, so we'll work it out with you. In the demo we go through your own numbers: the tools you'd retire, the hours your team spends chasing, your crew costs and your trader commission.</p></details>
     <details><summary>What happens after year one?</summary><p>Years two and three are billed at the annual licence agreed when you sign. That price is fixed for the length of the agreement.</p></details>
     <details><summary>What is the 2% of trader sales?</summary><p>Every trader on site, food, drink, merchandise and market stalls, takes their sales through LivePro. We record every transaction, and the festival pays LivePro 2% of net trader sales. Traders aren't charged by us. You see the same figures we do, live, so there's nothing to report and nothing to reconcile. It means our income rises and falls with your event, not just a fixed fee.</p></details>
     <details><summary>Do all trader sales have to go through LivePro?</summary><p>Yes. It's a condition of the founding partner agreement, and it's what gives you a full, live record of trading across your site.</p></details>
