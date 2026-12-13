@@ -115,7 +115,7 @@ function MenuEditor() {
                       <div className="font-medium">{i.name}</div>
                       <div className="text-xs opacity-60">
                         {i.ingredients.length
-                          ? i.ingredients.map((x) => `${x.quantity} ${x.stockItem.unit} ${x.stockItem.name}`).join(", ")
+                          ? i.ingredients.map((x) => `${x.quantity}${!x.stockItem.unit || x.stockItem.unit === "each" ? " ×" : ` ${x.stockItem.unit}`} ${x.stockItem.name}`).join(", ")
                           : "No recipe: sales won't take stock"}
                         {i.allergens.length ? ` · Allergens: ${i.allergens.join(", ")}` : ""}
                       </div>

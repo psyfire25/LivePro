@@ -121,13 +121,13 @@ export function Toast({
                             {title}
                         </p>
                     )}
-                    <p className="text-sm text-gray-300">{message}</p>
+                    <p className="text-sm text-gray-700">{message}</p>
                 </div>
 
                 {/* Close button */}
                 <button
                     onClick={() => onDismiss(id)}
-                    className="flex-shrink-0 inline-flex items-center justify-center w-6 h-6 rounded-md text-gray-400 hover:text-gray-600 transition-colors"
+                    className="flex-shrink-0 inline-flex items-center justify-center w-6 h-6 rounded-md text-gray-500 hover:text-gray-700 transition-colors"
                     aria-label="Dismiss"
                 >
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
