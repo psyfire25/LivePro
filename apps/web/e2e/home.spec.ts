@@ -1,18 +1,13 @@
 import { test, expect } from '@playwright/test';
 
-test('redirects to sign-in when not authenticated', async ({ page }) => {
+test('landing page is public', async ({ page }) => {
     await page.goto('/');
-
-    // Expect to be redirected to the sign-in page
-    await expect(page).toHaveURL(/.*sign-in.*/);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('live event');
+    await expect(page.getByRole('link', { name: 'Create a workspace' })).toBeVisible();
 });
 
-test('get started link', async ({ page }) => {
-    await page.goto('/');
-
-    // Click the get started link.
-    // await page.getByRole('link', { name: 'Get started' }).click();
-
-    // Expects page to have a heading with the name of Installation.
-    // await expect(page.getByRole('heading', { name: 'Installation' })).toBeVisible();
+test('the app requires a session', async ({ page }) => {
+    const res = await page.request.get('/workspaces', { maxRedirects: 0 });
+    expect(res.status()).toBe(307);
+    expect(res.headers()['location']).toContain('sign-in');
 });

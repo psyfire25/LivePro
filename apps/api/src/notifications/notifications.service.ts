@@ -1,4 +1,3 @@
-'use client';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateNotificationDto } from './dto/create-notification.dto';
@@ -154,9 +153,10 @@ export class NotificationsService {
     });
   }
 
-  async unsubscribeFromPush(endpoint: string) {
-    return this.prisma.pushSubscription.delete({
-      where: { endpoint },
+  /** Removes a subscription; when userId is given, only if it belongs to that user. */
+  async unsubscribeFromPush(endpoint: string, userId?: string) {
+    return this.prisma.pushSubscription.deleteMany({
+      where: { endpoint, ...(userId ? { userId } : {}) },
     });
   }
 

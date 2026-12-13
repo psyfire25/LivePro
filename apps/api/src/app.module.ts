@@ -1,6 +1,7 @@
 import { ScheduleModule } from './schedule/schedule.module';
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
+import { MeController } from './me/me.controller';
 import { AppService } from './app.service';
 import { PrismaModule } from '../prisma/prisma.module';
 import { EventsModule } from './events/events.module';
@@ -9,19 +10,23 @@ import { TasksModule } from './tasks/tasks.module';
 import { WorkspacesModule } from './workspaces/workspaces.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { StaffingModule } from './staffing/staffing.module';
+import { AuthModule } from './auth/auth.module';
+import { TradersModule } from './traders/traders.module';
 
 @Module({
   imports: [
     ScheduleModule,
     PrismaModule,
+    AuthModule,
     EventsModule,
     StagesModule,
     TasksModule,
     WorkspacesModule,
     NotificationsModule,
     StaffingModule,
+    TradersModule,
   ],
-  controllers: [AppController],
+  controllers: [AppController, MeController],
   providers: [AppService],
 })
 export class AppModule {}

@@ -14,14 +14,14 @@ export function Tile({
   return (
     <button
       type="button"
-      className={`lp-card ui:text-left ui:p-4 ui:rounded-xl ui:border ui:transition-all ui:shadow-sm hover:ui:shadow hover:ui:-translate-y-0.5 ${
-        selected ? "ui:ring-2 ui:ring-black/20" : ""
+      className={`lp-card text-left p-4 rounded-xl border transition-all shadow-sm hover:shadow hover:-translate-y-0.5 ${
+        selected ? "ring-2 ring-black/20" : ""
       } ${className}`}
       {...props}
     >
-      <div className="ui:text-base ui:font-semibold ui:mb-1">{title}</div>
+      <div className="text-base font-semibold mb-1">{title}</div>
       {subtitle ? (
-        <div className="ui:text-sm ui:opacity-70">{subtitle}</div>
+        <div className="text-sm opacity-70">{subtitle}</div>
       ) : null}
     </button>
   );

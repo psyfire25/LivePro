@@ -1,6 +1,0 @@
-@import "tailwindcss";
-@import "@repo/ui/styles.css";
-@import "@repo/motion/styles.css";
-
-/* Use the shared theme defaults from @repo/ui */
-body { background: var(--lp-bg); color: var(--lp-fg); }

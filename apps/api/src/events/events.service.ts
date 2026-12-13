@@ -1,14 +1,16 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
-import { EventType } from '@prisma/client';
 import { CreateEventDto } from './dto/create-event.dto';
 
 @Injectable()
 export class EventsService {
   constructor(private prisma: PrismaService) {}
 
-  list() {
-    return this.prisma.event.findMany({ orderBy: { startAt: 'desc' } });
+  list(workspaceIds: string[]) {
+    return this.prisma.event.findMany({
+      where: { workspaceId: { in: workspaceIds } },
+      orderBy: { startAt: 'asc' },
+    });
   }
 
   async get(id: string) {
@@ -24,14 +26,15 @@ export class EventsService {
     return event;
   }
 
-  create(dto: CreateEventDto) {
+  create(dto: CreateEventDto & { workspaceId: string }) {
     return this.prisma.event.create({
       data: {
         name: dto.name,
-        type: dto.type as EventType,
+        type: dto.type,
         startAt: new Date(dto.startAt),
         endAt: new Date(dto.endAt),
         location: dto.location,
+        workspaceId: dto.workspaceId,
       },
     });
   }

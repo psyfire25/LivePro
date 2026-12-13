@@ -1,37 +1,50 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ComponentType, type ReactNode } from "react";
 import { SearchInput } from "./search-input";
-import { appConfig } from "../../lib/app-config";
-import { RequireAuth } from "@repo/auth";
 
-type NavItem = {
+export type NavItem = {
   href: string;
   label: string;
   icon?: ReactNode;
+  active?: boolean;
 };
+
+/** Anything that renders like <a>: pass next/link's Link for client-side navigation. */
+type LinkProps = {
+  href: string;
+  className?: string;
+  title?: string;
+  "aria-current"?: "page";
+  children?: ReactNode;
+};
+export type LinkComponent = ComponentType<LinkProps>;
+
+function PlainLink(props: LinkProps) {
+  return <a {...props} />;
+}
 
 export function AdminShell({
   children,
   rightSlot,
-  productNav = [
-    { href: appConfig.production, label: "Production", icon: "🎬" },
-    { href: appConfig.talent, label: "Talent", icon: "🎤" },
-    { href: appConfig.staffing, label: "Staffing", icon: "👥" },
-    { href: appConfig.finance, label: "Finance", icon: "💰" },
-    { href: appConfig.web, label: "Web", icon: "🌐" },
-    { href: appConfig.docs, label: "Docs", icon: "📚" },
-  ],
+  productNav = [],
   sideNav = [],
   appName = "LivePro",
+  homeHref = "/",
+  titleSlot,
   onSearch,
+  linkComponent: Link = PlainLink,
 }: {
   children: ReactNode;
   rightSlot?: ReactNode;
-  productNav?: (NavItem & { icon?: string })[]; // top bar app switcher
+  productNav?: NavItem[]; // icon rail: one entry per module
   sideNav?: NavItem[]; // left sidebar navigation
   appName?: string;
+  homeHref?: string;
+  /** Replaces the plain app name in the top bar, e.g. with a workspace switcher. */
+  titleSlot?: ReactNode;
   onSearch?: (query: string) => void;
+  linkComponent?: LinkComponent;
 }) {
   const [theme, setTheme] = useState<"light" | "dark">("light");
 
@@ -82,9 +95,8 @@ export function AdminShell({
   }
 
   return (
-    <RequireAuth>
       <div
-        className="ui:flex ui:flex-row ui:min-h-screen ui:text-[var(--lp-fg)]"
+        className="flex flex-row min-h-screen text-[var(--lp-fg)]"
         style={{
           display: "flex",
           flexDirection: "row",
@@ -93,86 +105,88 @@ export function AdminShell({
       >
         {/* Global Sidebar (Icons) */}
         <aside
-          className="ui:w-16 ui:flex-shrink-0 ui:bg-black ui:text-white ui:flex ui:flex-col ui:items-center ui:py-4 ui:gap-4 ui:z-50"
+          className="w-16 flex-shrink-0 bg-black text-white flex flex-col items-center py-4 gap-4 z-50"
           style={{ display: "flex", flexDirection: "column" }}
         >
-          <a
-            href="/"
-            className="ui:w-10 ui:h-10 ui:bg-white/10 ui:rounded-xl ui:flex ui:items-center ui:justify-center ui:font-bold ui:text-lg ui:mb-4 ui:no-underline ui:text-white hover:ui:bg-white/20 ui:transition-colors"
+          <Link
+            href={homeHref}
+            className="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center font-bold text-lg mb-4 no-underline text-white hover:bg-white/20 transition-colors"
           >
             LP
-          </a>
+          </Link>
 
           <nav
-            className="ui:flex ui:flex-col ui:gap-2 ui:w-full ui:px-2"
+            className="flex flex-col gap-2 w-full px-2"
             style={{ flexDirection: "column" }}
           >
             {productNav.map((l) => (
-              <a
+              <Link
                 key={l.href}
                 href={l.href}
-                className="ui:w-10 ui:h-10 ui:rounded-lg ui:flex ui:items-center ui:justify-center ui:text-xl ui:no-underline ui:text-white/70 hover:ui:text-white hover:ui:bg-white/10 ui:transition-all ui:mx-auto"
+                aria-current={l.active ? "page" : undefined}
+                className={`w-10 h-10 rounded-lg flex items-center justify-center text-xl no-underline hover:text-white hover:bg-white/10 transition-all mx-auto ${l.active ? "bg-white/15 text-white" : "text-white/70"}`}
                 title={l.label}
               >
                 {l.icon || l.label[0]}
-              </a>
+              </Link>
             ))}
           </nav>
 
-          <div className="ui:mt-auto ui:flex ui:flex-col ui:gap-3 ui:items-center">
+          <div className="mt-auto flex flex-col gap-3 items-center">
             <button
               onClick={toggleTheme}
-              className="ui:w-10 ui:h-10 ui:rounded-lg ui:flex ui:items-center ui:justify-center hover:ui:bg-white/10 ui:text-white/70 hover:ui:text-white ui:transition-colors"
+              className="w-10 h-10 rounded-lg flex items-center justify-center hover:bg-white/10 text-white/70 hover:text-white transition-colors"
               aria-label="Toggle theme"
             >
               {theme === "dark" ? "☀️" : "🌙"}
             </button>
-            <div className="ui:w-8 ui:h-8 ui:rounded-full ui:bg-gradient-to-tr ui:from-purple-500 ui:to-pink-500" />
+            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-purple-500 to-pink-500" />
           </div>
         </aside>
 
         {/* Main Content Area */}
         <div
-          className="ui:flex-1 ui:flex ui:flex-col ui:min-w-0"
+          className="flex-1 flex flex-col min-w-0"
           style={{ display: "flex", flexDirection: "column" }}
         >
           {/* Top Bar */}
-          <header className="ui:h-14 ui:flex ui:items-center ui:justify-between ui:px-6 ui:sticky ui:top-0 ui:z-40 lp-header">
-            <div className="ui:flex ui:items-center ui:gap-4 ui:flex-1">
-              <div className="ui:flex ui:items-center ui:gap-3 ui:mr-4">
-                <span className="ui:font-semibold ui:text-lg">{appName}</span>
+          <header className="h-14 flex items-center justify-between px-6 sticky top-0 z-40 lp-header">
+            <div className="flex items-center gap-4 flex-1">
+              <div className="flex items-center gap-3 mr-4">
+                {titleSlot ?? <span className="font-semibold text-lg">{appName}</span>}
               </div>
 
-              <SearchInput onChange={onSearch} />
+              {onSearch && <SearchInput onChange={onSearch} />}
             </div>
-            <div className="ui:flex ui:items-center ui:gap-3">
+            <div className="flex items-center gap-3">
               {rightSlot}
             </div>
           </header>
 
           {/* Content Body (with optional local sidebar) */}
-          <div className="ui:flex-1 ui:flex ui:overflow-hidden w-full">
+          <div className="flex-1 flex overflow-hidden w-full">
             {/* Local Sidebar */}
             {sideNav.length > 0 && (
               <aside
-                className="ui:w-60 ui:border-r ui:flex-shrink-0 ui:overflow-y-auto ui:hidden md:ui:block"
+                className="w-60 border-r flex-shrink-0 overflow-y-auto hidden md:block"
                 style={{
                   background: "var(--lp-card-bg)",
                   borderColor: "var(--lp-border)",
                 }}
               >
-                <nav className="ui:p-4 ui:space-y-1">
+                <nav className="p-4 space-y-1">
                   {sideNav.map((l) => (
-                    <a
+                    <Link
                       key={l.href}
                       href={l.href}
-                      className="ui:flex ui:items-center ui:gap-3 ui:px-3 ui:py-2 ui:rounded-md ui:text-sm ui:font-medium ui:text-[var(--lp-nav-fg)] hover:ui:bg-[var(--lp-nav-hover)] hover:ui:text-[var(--lp-fg)] ui:no-underline ui:transition-colors"
+                      aria-current={l.active ? "page" : undefined}
+                      className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium hover:bg-[var(--lp-nav-hover)] hover:text-[var(--lp-fg)] no-underline transition-colors ${l.active ? "bg-[var(--lp-nav-hover)] text-[var(--lp-fg)]" : "text-[var(--lp-nav-fg)]"}`}
                     >
                       {l.icon && (
-                        <span className="ui:text-lg">{l.icon}</span>
+                        <span className="text-lg">{l.icon}</span>
                       )}
                       {l.label}
-                    </a>
+                    </Link>
                   ))}
                 </nav>
               </aside>
@@ -180,14 +194,13 @@ export function AdminShell({
 
             {/* Page Content */}
             <main
-              className="ui:flex-1 ui:overflow-auto"
+              className="flex-1 overflow-auto"
               style={{ background: "var(--lp-bg)" }}
             >
-              <div className="lp-container ui:py-8">{children}</div>
+              <div className="lp-container py-8">{children}</div>
             </main>
           </div>
         </div>
       </div>
-    </RequireAuth>
   );
 }

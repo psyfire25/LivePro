@@ -23,12 +23,12 @@ export function Tabs({ defaultValue, value, onValueChange, children, className =
     onValueChange?.(v);
   };
   const ctx: TabsContextValue = { value: current, setValue };
-  return <div className={`ui:w-full ${className}`}><TabsCtx.Provider value={ctx}>{children}</TabsCtx.Provider></div>;
+  return <div className={`w-full ${className}`}><TabsCtx.Provider value={ctx}>{children}</TabsCtx.Provider></div>;
 }
 
 export function TabsList({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={`ui:inline-flex ui:h-9 ui:items-center ui:justify-start ui:gap-1 ui:rounded-md ui:border ui:border-[var(--lp-card-border)] ui:bg-[var(--lp-card-bg)] ui:p-1 ${className}`}>
+    <div className={`inline-flex h-9 items-center justify-start gap-1 rounded-md border border-[var(--lp-card-border)] bg-[var(--lp-card-bg)] p-1 ${className}`}>
       {children}
     </div>
   );
@@ -42,7 +42,7 @@ export function TabsTrigger({ value, children, className = "" }: { value: string
     <button
       type="button"
       onClick={() => ctx.setValue(value)}
-      className={`ui:inline-flex ui:items-center ui:justify-center ui:rounded ui:px-3 ui:text-sm ui:h-7 ui:transition-colors ${active ? "ui:bg-black ui:text-white" : "hover:ui:bg-black/5"
+      className={`inline-flex items-center justify-center rounded px-3 text-sm h-7 transition-colors ${active ? "bg-black text-white" : "hover:bg-black/5"
         } ${className}`}
     >
       {children}

@@ -1,0 +1,215 @@
+import type {
+  Menu,
+  MenuCategory,
+  MenuItem,
+  MenuItemInput,
+  Order,
+  OrderInput,
+  OrderStatus,
+  SalesReport,
+  StockItem,
+  StockItemInput,
+  StockMovement,
+  StockReason,
+  SyncResult,
+} from "./traders";
+import type {
+  Event,
+  EventDetail,
+  EventInput,
+  Me,
+  ModuleName,
+  Notification,
+  RosterEntry,
+  ScheduleItem,
+  ScheduleItemInput,
+  Shift,
+  ShiftInput,
+  Stage,
+  StaffingRequest,
+  StaffingRequestStatus,
+  StaffingRequestInput,
+  Task,
+  TaskInput,
+  TaskStatus,
+  WorkspaceMember,
+  WorkspaceRole,
+  WorkspaceSummary,
+} from "./types";
+
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+    readonly body?: unknown,
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
+export interface ApiClientOptions {
+  baseUrl: string;
+  /** Returns the current Clerk session token (or null when signed out). */
+  getToken: () => Promise<string | null | undefined>;
+  fetch?: typeof fetch;
+}
+
+/**
+ * Typed client for the LivePro API. Platform-agnostic: the web app passes
+ * Clerk's browser getToken, the mobile app passes Clerk Expo's.
+ */
+export function createApiClient({ baseUrl, getToken, fetch: f = fetch }: ApiClientOptions) {
+  const base = baseUrl.replace(/\/+$/, "");
+
+  async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+    const headers: Record<string, string> = { Accept: "application/json" };
+    const token = await getToken();
+    if (token) headers.Authorization = `Bearer ${token}`;
+    if (body !== undefined) headers["Content-Type"] = "application/json";
+
+    const res = await f(`${base}${path}`, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const text = await res.text();
+    const data = text ? safeJson(text) : undefined;
+    if (!res.ok) {
+      const msg =
+        data && typeof data === "object" && "message" in data
+          ? String((data as { message: unknown }).message)
+          : `${method} ${path} failed (${res.status})`;
+      throw new ApiError(res.status, msg, data);
+    }
+    return data as T;
+  }
+
+  const q = (params: Record<string, string | undefined>) => {
+    const s = new URLSearchParams(
+      Object.entries(params).filter((e): e is [string, string] => !!e[1]),
+    ).toString();
+    return s ? `?${s}` : "";
+  };
+  const e = encodeURIComponent;
+
+  return {
+    me: () => request<Me>("GET", "/me"),
+
+    workspaces: {
+      list: () => request<WorkspaceSummary[]>("GET", "/workspaces"),
+      get: (id: string) => request<WorkspaceSummary>("GET", `/workspaces/${e(id)}`),
+      create: (name: string, modules?: ModuleName[]) =>
+        request<WorkspaceSummary>("POST", "/workspaces", { name, modules }),
+      myMembership: (id: string) =>
+        request<WorkspaceMember>("GET", `/workspaces/${e(id)}/members/me`),
+      setMember: (id: string, userId: string, role: WorkspaceRole) =>
+        request<WorkspaceMember>("POST", `/workspaces/${e(id)}/members`, { userId, role }),
+    },
+
+    events: {
+      list: (workspaceId?: string) => request<Event[]>("GET", `/events${q({ workspaceId })}`),
+      get: (id: string) => request<EventDetail>("GET", `/events/${e(id)}`),
+      create: (input: EventInput) => request<Event>("POST", "/events", input),
+    },
+
+    stages: {
+      list: (eventId: string) => request<Stage[]>("GET", `/events/${e(eventId)}/stages`),
+      create: (eventId: string, name: string, notes?: string) =>
+        request<Stage>("POST", `/events/${e(eventId)}/stages`, { name, notes }),
+    },
+
+    tasks: {
+      list: (eventId: string) => request<Task[]>("GET", `/events/${e(eventId)}/tasks`),
+      create: (eventId: string, input: TaskInput) =>
+        request<Task>("POST", `/events/${e(eventId)}/tasks`, input),
+      setStatus: (eventId: string, taskId: string, status: TaskStatus) =>
+        request<Task>("PATCH", `/events/${e(eventId)}/tasks/${e(taskId)}/status`, { status }),
+    },
+
+    schedule: {
+      list: (eventId: string) => request<ScheduleItem[]>("GET", `/events/${e(eventId)}/schedule`),
+      create: (eventId: string, input: ScheduleItemInput) =>
+        request<ScheduleItem>("POST", `/events/${e(eventId)}/schedule`, input),
+      update: (eventId: string, id: string, input: Partial<ScheduleItemInput>) =>
+        request<ScheduleItem>("PATCH", `/events/${e(eventId)}/schedule/${e(id)}`, input),
+      remove: (eventId: string, id: string) =>
+        request<{ ok: true }>("DELETE", `/events/${e(eventId)}/schedule/${e(id)}`),
+    },
+
+    staffing: {
+      roster: (workspaceId?: string) =>
+        request<RosterEntry[]>("GET", `/staffing/roster${q({ workspaceId })}`),
+      shifts: (filter: { userId?: string | "me"; eventId?: string } = {}) =>
+        request<Shift[]>("GET", `/staffing/shifts${q(filter)}`),
+      myShifts: () => request<Shift[]>("GET", `/staffing/shifts?userId=me`),
+      createShift: (input: ShiftInput) => request<Shift>("POST", "/staffing/shifts", input),
+      requests: () => request<StaffingRequest[]>("GET", "/staffing/requests"),
+      createRequest: (input: StaffingRequestInput) =>
+        request<StaffingRequest>("POST", "/staffing/requests", input),
+      /** Managers approve or decline a request. */
+      setRequestStatus: (id: string, status: StaffingRequestStatus) =>
+        request<StaffingRequest>("PATCH", `/staffing/requests/${e(id)}/status`, { status }),
+    },
+
+    notifications: {
+      list: (limit = 20) => request<Notification[]>("GET", `/notifications/user/me?limit=${limit}`),
+      unreadCount: () => request<number>("GET", "/notifications/user/me/count"),
+      markRead: (id: string) => request<void>("PATCH", `/notifications/${e(id)}/read`),
+      markAllRead: () => request<void>("PATCH", "/notifications/user/me/mark-all-read"),
+    },
+
+    /** Traders endpoints for one workspace (needs the TRADERS module). */
+    traders: (workspaceId: string) => {
+      const b = `/workspaces/${e(workspaceId)}/traders`;
+      return {
+        settings: () => request<{ currency: string }>("GET", `${b}/settings`),
+        updateSettings: (currency: string) => request<{ currency: string }>("PATCH", `${b}/settings`, { currency }),
+
+        menu: () => request<Menu>("GET", `${b}/menu`),
+        createCategory: (name: string, sortOrder?: number) =>
+          request<MenuCategory>("POST", `${b}/menu/categories`, { name, sortOrder }),
+        updateCategory: (id: string, input: { name?: string; sortOrder?: number }) =>
+          request<MenuCategory>("PATCH", `${b}/menu/categories/${e(id)}`, input),
+        deleteCategory: (id: string) => request<{ ok: true }>("DELETE", `${b}/menu/categories/${e(id)}`),
+        createItem: (input: MenuItemInput) => request<MenuItem>("POST", `${b}/menu/items`, input),
+        updateItem: (id: string, input: Partial<MenuItemInput>) =>
+          request<MenuItem>("PATCH", `${b}/menu/items/${e(id)}`, input),
+        deleteItem: (id: string) => request<{ ok: true }>("DELETE", `${b}/menu/items/${e(id)}`),
+
+        stock: () => request<StockItem[]>("GET", `${b}/stock`),
+        createStock: (input: StockItemInput) => request<StockItem>("POST", `${b}/stock`, input),
+        updateStock: (id: string, input: Partial<Omit<StockItemInput, "quantity">>) =>
+          request<StockItem>("PATCH", `${b}/stock/${e(id)}`, input),
+        adjustStock: (id: string, delta: number, reason: Exclude<StockReason, "SALE">) =>
+          request<StockItem>("POST", `${b}/stock/${e(id)}/adjust`, { delta, reason }),
+        stockMovements: (id: string) => request<StockMovement[]>("GET", `${b}/stock/${e(id)}/movements`),
+        deleteStock: (id: string) => request<{ ok: true }>("DELETE", `${b}/stock/${e(id)}`),
+
+        orders: (filter: { status?: OrderStatus[]; since?: string; limit?: number } = {}) =>
+          request<Order[]>(
+            "GET",
+            `${b}/orders${q({ status: filter.status?.join(","), since: filter.since, limit: filter.limit?.toString() })}`,
+          ),
+        createOrder: (input: OrderInput) => request<Order>("POST", `${b}/orders`, input),
+        syncOrders: (orders: OrderInput[]) =>
+          request<{ results: SyncResult[] }>("POST", `${b}/orders/sync`, { orders }).then((r) => r.results),
+        setOrderStatus: (id: string, status: OrderStatus) =>
+          request<Order>("PATCH", `${b}/orders/${e(id)}/status`, { status }),
+
+        sales: (range: { from?: string; to?: string } = {}) =>
+          request<SalesReport>("GET", `${b}/reports/sales${q(range)}`),
+      };
+    },
+  };
+}
+
+export type ApiClient = ReturnType<typeof createApiClient>;
+
+function safeJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return text;
+  }
+}

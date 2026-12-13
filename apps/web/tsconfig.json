@@ -7,16 +7,23 @@
       }
     ],
     "paths": {
-      "@/*": ["./*"],
-      "@/src/*": ["./src/*"]
+      "@/*": [
+        "./src/*"
+      ]
     }
   },
   "include": [
     "**/*.ts",
     "**/*.tsx",
     "next-env.d.ts",
-    "next.config.ts",
     ".next/types/**/*.ts"
   ],
-  "exclude": ["playwright.config.ts", "tests", "test", "**/*.test.ts", "**/*.spec.ts", "node_modules"]
+  "exclude": [
+    "playwright.config.ts",
+    "tests",
+    "test",
+    "**/*.test.ts",
+    "**/*.spec.ts",
+    "node_modules"
+  ]
 }

@@ -2,7 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskStatusDto } from './dto/update-task-status.dto';
-import { TaskPriority, TaskStatus } from '@prisma/client';
+import { TaskPriority } from '../generated/prisma/client';
 
 @Injectable()
 export class TasksService {
@@ -21,7 +21,7 @@ export class TasksService {
         eventId,
         title: dto.title,
         description: dto.description,
-        priority: (dto.priority ?? 'MEDIUM') as TaskPriority,
+        priority: dto.priority ?? 'MEDIUM',
         dueAt: dto.dueAt ? new Date(dto.dueAt) : undefined,
         stageId: dto.stageId,
       },
@@ -35,7 +35,7 @@ export class TasksService {
     if (!existing) throw new NotFoundException('Task not found');
     return this.prisma.task.update({
       where: { id },
-      data: { status: dto.status as TaskStatus },
+      data: { status: dto.status },
     });
   }
 }

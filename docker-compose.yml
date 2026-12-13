@@ -1,92 +1,50 @@
-version: "3.9"
-
+# Local stack: Postgres + API + web. Copy .env.example to .env first.
 services:
   db:
-    image: postgres:16-alpine
-    container_name: livepro_db
+    image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:-livepro}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-livepro}
+      POSTGRES_DB: ${POSTGRES_DB:-livepro}
     ports:
       - "5432:5432"
     volumes:
       - livepro_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-livepro}"]
+      interval: 5s
+      retries: 10
 
   api:
     build:
       context: .
       dockerfile: dockerfile.api
-    container_name: livepro_api
     restart: unless-stopped
-    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-livepro}:${POSTGRES_PASSWORD:-livepro}@db:5432/${POSTGRES_DB:-livepro}
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
     depends_on:
-      - db
-    # Map host 3333 to container 4000 — the Nest app listens on 4000 inside the container
+      db:
+        condition: service_healthy
     ports:
-      - "3333:4000"
+      - "3333:3333"
 
   web:
     build:
       context: .
       dockerfile: dockerfile.web
-    container_name: livepro_web
+      args:
+        NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3333}
     restart: unless-stopped
-    env_file: .env
-    depends_on:
-      - api
-    # Forward host port 3000 to the container's Next port (3001)
-    ports:
-      - "3000:3001"
-
-  production:
-    build:
-      context: .
-      dockerfile: dockerfile.production
-    container_name: livepro_production
-    restart: unless-stopped
-    env_file: .env
+    environment:
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY}
     depends_on:
       - api
     ports:
-      - "3010:3010"
-
-  staffing:
-    build:
-      context: .
-      dockerfile: dockerfile.staffing
-    container_name: livepro_staffing
-    restart: unless-stopped
-    env_file: .env
-    depends_on:
-      - api
-    ports:
-      - "3030:3030"
-
-  talent:
-    build:
-      context: .
-      dockerfile: dockerfile.talent
-    container_name: livepro_talent
-    restart: unless-stopped
-    env_file: .env
-    depends_on:
-      - api
-    ports:
-      - "3020:3020"
-
-  finance:
-    build:
-      context: .
-      dockerfile: dockerfile.finance
-    container_name: livepro_finance
-    restart: unless-stopped
-    env_file: .env
-    depends_on:
-      - api
-    ports:
-      - "3040:3040"
+      - "3000:3000"
 
 volumes:
   livepro_db_data:

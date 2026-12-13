@@ -1,11 +1,9 @@
-"use client";
 import { SignUp } from "@clerk/nextjs";
 
 export default function Page() {
   return (
-    <div className="lp-wrap lp-container">
-      <SignUp routing="hash" />
-    </div>
+    <main className="flex min-h-screen items-center justify-center p-6">
+      <SignUp fallbackRedirectUrl="/workspaces" />
+    </main>
   );
 }
-

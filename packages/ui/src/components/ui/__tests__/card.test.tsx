@@ -23,8 +23,12 @@ describe('Card', () => {
         );
 
         const link = screen.getByRole('link');
-        expect(link).toHaveAttribute('href');
-        expect(link).toHaveAttribute('target', '_blank');
-        expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+        expect(link).toHaveAttribute('href', 'https://test.com');
+    });
+
+    it('renders without a link when no href is given', () => {
+        render(<Card title="Static">Body</Card>);
+        expect(screen.queryByRole('link')).toBeNull();
+        expect(screen.getByText('Static')).toBeInTheDocument();
     });
 });

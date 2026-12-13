@@ -1,4 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import type { UpdateTaskStatusDto } from './dto/update-task-status.dto';
 import { TasksService } from './tasks.service';
 import { PrismaService } from '../../prisma/prisma.service';
 
@@ -56,7 +57,7 @@ describe('TasksService', () => {
 
   describe('updateStatus', () => {
     it('should update task status', async () => {
-      const dto = { status: 'COMPLETED' };
+      const dto = { status: 'DONE' as UpdateTaskStatusDto['status'] };
       const existingTask = {
         id: 'task-1',
         eventId: 'event-1',
@@ -67,7 +68,7 @@ describe('TasksService', () => {
         id: 'task-1',
         eventId: 'event-1',
         title: 'Test Task',
-        status: 'COMPLETED',
+        status: 'DONE',
       };
       jest
         .spyOn(prisma.task, 'findFirst')

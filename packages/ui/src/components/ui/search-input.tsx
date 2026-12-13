@@ -88,8 +88,8 @@ export function SearchInput({
     }, []);
 
     return (
-        <div className={`ui:relative ui:max-w-md ui:w-full ${className}`}>
-            <span className="ui:absolute ui:left-3 ui:top-1/2 -ui:translate-y-1/2 ui:text-gray-400">
+        <div className={`relative max-w-md w-full ${className}`}>
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
                 🔍
             </span>
             <input
@@ -98,16 +98,16 @@ export function SearchInput({
                 placeholder={placeholder}
                 value={internalValue}
                 onChange={handleChange}
-                className="ui:w-full ui:pl-9 ui:pr-9 ui:py-1.5 ui:bg-gray-100 dark:ui:bg-gray-900 ui:border-none ui:rounded-md ui:text-sm focus:ui:ring-2 focus:ui:ring-black/5 dark:focus:ui:ring-white/10 ui:outline-none"
+                className="w-full pl-9 pr-9 py-1.5 bg-gray-100 dark:bg-gray-900 border-none rounded-md text-sm focus:ring-2 focus:ring-black/5 dark:focus:ring-white/10 outline-none"
             />
             {internalValue && (
                 <button
                     onClick={handleClear}
-                    className="ui:absolute ui:right-3 ui:top-1/2 -ui:translate-y-1/2 ui:text-gray-400 hover:ui:text-gray-600 dark:hover:ui:text-gray-300 ui:transition-colors"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
                     aria-label="Clear search"
                 >
                     <svg
-                        className="ui:w-4 ui:h-4"
+                        className="w-4 h-4"
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke="currentColor"

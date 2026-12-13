@@ -15,4 +15,11 @@ export class CreateEventDto {
   @ApiProperty() @IsDateString() startAt!: string;
   @ApiProperty() @IsDateString() endAt!: string;
   @ApiProperty({ required: false }) @IsOptional() @IsString() location?: string;
+  @ApiProperty({
+    required: false,
+    description: "Defaults to the caller's first workspace",
+  })
+  @IsOptional()
+  @IsString()
+  workspaceId?: string;
 }

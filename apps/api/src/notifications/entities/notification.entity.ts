@@ -3,7 +3,7 @@ import {
   Notification,
   NotificationType,
   NotificationSeverity,
-} from '@prisma/client';
+} from '../../generated/prisma/client';
 
 export class NotificationEntity implements Notification {
   @ApiProperty()

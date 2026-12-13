@@ -1,61 +1,68 @@
-import { Test, TestingModule } from '@nestjs/testing';
+import { Test } from '@nestjs/testing';
+import { NotFoundException } from '@nestjs/common';
 import { EventsController } from './events.controller';
 import { EventsService } from './events.service';
+import { EventType } from './dto/create-event.dto';
+import {
+  accessProvider,
+  alice,
+  mockAccess,
+  notFound,
+  type AccessMock,
+} from '../auth/testing';
 
 describe('EventsController', () => {
   let controller: EventsController;
-  let service: EventsService;
-
-  const mockEventsService = {
-    list: jest.fn(),
-    get: jest.fn(),
-    create: jest.fn(),
-  };
+  let access: AccessMock;
+  const svc = { list: jest.fn(), get: jest.fn(), create: jest.fn() };
 
   beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
+    jest.clearAllMocks();
+    access = mockAccess();
+    const module = await Test.createTestingModule({
       controllers: [EventsController],
       providers: [
-        {
-          provide: EventsService,
-          useValue: mockEventsService,
-        },
+        { provide: EventsService, useValue: svc },
+        accessProvider(access),
       ],
     }).compile();
-
-    controller = module.get<EventsController>(EventsController);
-    service = module.get<EventsService>(EventsService);
+    controller = module.get(EventsController);
   });
 
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
+  it('lists only events in the caller’s workspaces', async () => {
+    access.workspaceIdsFor.mockResolvedValue(['ws1', 'ws2']);
+    svc.list.mockResolvedValue([]);
+    await controller.list(alice);
+    expect(svc.list).toHaveBeenCalledWith(['ws1', 'ws2']);
   });
 
-  describe('list', () => {
-    it('should return an array of events', async () => {
-      const result = [{ id: '1', name: 'Test Event' }];
-      jest.spyOn(service, 'list').mockResolvedValue(result as any);
-
-      expect(await controller.list()).toBe(result);
-    });
+  it('checks membership when filtering by workspace', async () => {
+    await controller.list(alice, 'ws9');
+    expect(access.assertWorkspace).toHaveBeenCalledWith(alice.id, 'ws9');
+    expect(svc.list).toHaveBeenCalledWith(['ws9']);
   });
 
-  describe('get', () => {
-    it('should return a single event', async () => {
-      const result = { id: '1', name: 'Test Event' };
-      jest.spyOn(service, 'get').mockResolvedValue(result as any);
-
-      expect(await controller.get('1')).toBe(result);
-    });
+  it('refuses an event outside the caller’s workspaces', async () => {
+    access.assertEvent.mockImplementation(notFound);
+    await expect(controller.get(alice, 'e1')).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
+    expect(svc.get).not.toHaveBeenCalled();
   });
 
-  describe('create', () => {
-    it('should create a new event', async () => {
-      const dto = { name: 'New Event', slug: 'new-event' };
-      const result = { id: '1', ...dto };
-      jest.spyOn(service, 'create').mockResolvedValue(result as any);
-
-      expect(await controller.create(dto)).toBe(result);
-    });
+  it('creates in the default workspace and requires MANAGER', async () => {
+    const dto = {
+      name: 'Gig',
+      type: EventType.CONCERT,
+      startAt: '2026-01-01T20:00:00Z',
+      endAt: '2026-01-01T23:00:00Z',
+    };
+    await controller.create(alice, dto);
+    expect(access.assertWorkspace).toHaveBeenCalledWith(
+      alice.id,
+      'ws1',
+      'MANAGER',
+    );
+    expect(svc.create).toHaveBeenCalledWith({ ...dto, workspaceId: 'ws1' });
   });
 });

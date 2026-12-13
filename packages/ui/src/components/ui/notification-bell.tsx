@@ -29,16 +29,16 @@ export function NotificationBell({
     <button
       onClick={onClick}
       className={`
-        ui:relative ui:inline-flex ui:items-center ui:justify-center
-        ui:w-10 ui:h-10 ui:rounded-full
-        hover:ui:bg-gray-100 ui:transition-colors
+        relative inline-flex items-center justify-center
+        w-10 h-10 rounded-full
+        hover:bg-gray-100 transition-colors
         ${className}
       `}
       aria-label={`Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ""}`}
     >
       {/* Bell Icon */}
       <svg
-        className={`ui:w-6 ui:h-6 ui:text-gray-600 ${isAnimating ? "ui-bell-ring" : ""}`}
+        className={`w-6 h-6 text-gray-600 ${isAnimating ? "ui-bell-ring" : ""}`}
         fill="none"
         viewBox="0 0 24 24"
         stroke="currentColor"
@@ -55,12 +55,12 @@ export function NotificationBell({
       {unreadCount > 0 && (
         <span
           className="
-            ui:absolute ui:top-1 ui:right-1
-            ui:flex ui:items-center ui:justify-center
-            ui:min-w-[18px] ui:h-[18px] ui:px-1
-            ui:bg-red-500 ui:text-white
-            ui:text-[10px] ui:font-bold
-            ui:rounded-full ui:ring-2 ui:ring-white
+            absolute top-1 right-1
+            flex items-center justify-center
+            min-w-[18px] h-[18px] px-1
+            bg-red-500 text-white
+            text-[10px] font-bold
+            rounded-full ring-2 ring-white
           "
           style={{
             animation: isAnimating ? "badgePulse 0.5s ease-out" : undefined,

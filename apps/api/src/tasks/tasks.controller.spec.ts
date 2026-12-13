@@ -1,64 +1,50 @@
-import { Test, TestingModule } from '@nestjs/testing';
+import { Test } from '@nestjs/testing';
 import { TasksController } from './tasks.controller';
 import { TasksService } from './tasks.service';
+import { TaskStatusEntity } from '../events/entities/event.entity';
+import {
+  accessProvider,
+  alice,
+  mockAccess,
+  notFound,
+  type AccessMock,
+} from '../auth/testing';
 
 describe('TasksController', () => {
   let controller: TasksController;
-  let service: TasksService;
-
-  const mockTasksService = {
-    list: jest.fn(),
-    create: jest.fn(),
-    updateStatus: jest.fn(),
-  };
+  let access: AccessMock;
+  const svc = { list: jest.fn(), create: jest.fn(), updateStatus: jest.fn() };
 
   beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
+    jest.clearAllMocks();
+    access = mockAccess();
+    const module = await Test.createTestingModule({
       controllers: [TasksController],
       providers: [
-        {
-          provide: TasksService,
-          useValue: mockTasksService,
-        },
+        { provide: TasksService, useValue: svc },
+        accessProvider(access),
       ],
     }).compile();
-
-    controller = module.get<TasksController>(TasksController);
-    service = module.get<TasksService>(TasksService);
+    controller = module.get(TasksController);
   });
 
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
+  it('lists tasks for members', async () => {
+    await controller.list(alice, 'e1');
+    expect(access.assertEvent).toHaveBeenCalledWith(alice.id, 'e1');
+    expect(svc.list).toHaveBeenCalledWith('e1');
   });
 
-  describe('list', () => {
-    it('should return an array of tasks', async () => {
-      const result = [{ id: '1', title: 'Test Task' }];
-      jest.spyOn(service, 'list').mockResolvedValue(result as any);
-
-      expect(await controller.list('event-1')).toBe(result);
-    });
+  it('rejects a stage from another event', async () => {
+    access.assertStageInEvent.mockImplementation(notFound);
+    await expect(
+      controller.create(alice, 'e1', { title: 'T', stageId: 'other' } as any),
+    ).rejects.toThrow();
+    expect(svc.create).not.toHaveBeenCalled();
   });
 
-  describe('create', () => {
-    it('should create a new task', async () => {
-      const dto = { title: 'New Task', description: 'Test Description' };
-      const result = { id: '1', ...dto };
-      jest.spyOn(service, 'create').mockResolvedValue(result as any);
-
-      expect(await controller.create('event-1', dto)).toBe(result);
-    });
-  });
-
-  describe('updateStatus', () => {
-    it('should update task status', async () => {
-      const dto = { status: 'COMPLETED' };
-      const result = { id: '1', title: 'Test Task', status: 'COMPLETED' };
-      jest.spyOn(service, 'updateStatus').mockResolvedValue(result as any);
-
-      expect(await controller.updateStatus('event-1', 'task-1', dto)).toBe(
-        result,
-      );
-    });
+  it('updates status for members', async () => {
+    const dto = { status: TaskStatusEntity.DONE };
+    await controller.updateStatus(alice, 'e1', 't1', dto);
+    expect(svc.updateStatus).toHaveBeenCalledWith('e1', 't1', dto);
   });
 });

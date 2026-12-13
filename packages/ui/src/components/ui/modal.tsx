@@ -79,16 +79,16 @@ export function Modal({
 
     // Size classes
     const sizeClasses = {
-        sm: "ui:max-w-sm",
-        md: "ui:max-w-md",
-        lg: "ui:max-w-lg",
-        xl: "ui:max-w-xl",
-        full: "ui:max-w-full ui:mx-4",
+        sm: "max-w-sm",
+        md: "max-w-md",
+        lg: "max-w-lg",
+        xl: "max-w-xl",
+        full: "max-w-full mx-4",
     };
 
     return (
         <div
-            className={`ui:fixed ui:inset-0 ui:z-50 ui:flex ui:p-4 ${centered ? "ui:items-center ui:justify-center" : "ui:items-start ui:justify-center ui:pt-20"
+            className={`fixed inset-0 z-50 flex p-4 ${centered ? "items-center justify-center" : "items-start justify-center pt-20"
                 }`}
             style={{
                 animation: "modalFadeIn 0.2s ease-out",
@@ -96,7 +96,7 @@ export function Modal({
         >
             {/* Backdrop */}
             <div
-                className="ui:absolute ui:inset-0 ui:bg-black/50 ui:backdrop-blur-sm"
+                className="absolute inset-0 bg-black/50 backdrop-blur-sm"
                 onClick={handleBackdropClick}
                 style={{
                     animation: "backdropFadeIn 0.2s ease-out",
@@ -107,9 +107,9 @@ export function Modal({
             <div
                 ref={modalRef}
                 className={`
-          ui:relative ui:w-full ${sizeClasses[size]}
-          ui:rounded-lg ui:shadow-2xl
-          ui:flex ui:flex-col ui:max-h-[90vh]
+          relative w-full ${sizeClasses[size]}
+          rounded-lg shadow-2xl
+          flex flex-col max-h-[90vh]
           ${className}
         `}
                 style={{
@@ -123,11 +123,11 @@ export function Modal({
             >
                 {/* Header */}
                 {(title || showCloseButton) && (
-                    <div className="ui:flex ui:items-center ui:justify-between ui:px-6 ui:py-4 ui:border-b" style={{ borderColor: 'var(--lp-card-border)' }}>
+                    <div className="flex items-center justify-between px-6 py-4 border-b" style={{ borderColor: 'var(--lp-card-border)' }}>
                         {title && (
                             <h2
                                 id="modal-title"
-                                className="ui:text-xl ui:font-semibold"
+                                className="text-xl font-semibold"
                             >
                                 {title}
                             </h2>
@@ -135,12 +135,12 @@ export function Modal({
                         {showCloseButton && (
                             <button
                                 onClick={onClose}
-                                className="ui:ml-auto ui:inline-flex ui:items-center ui:justify-center ui:w-8 ui:h-8 ui:rounded-md hover:ui:bg-gray-100 dark:hover:ui:bg-slate-800 ui:transition-colors"
+                                className="ml-auto inline-flex items-center justify-center w-8 h-8 rounded-md hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors"
                                 aria-label="Close modal"
                                 style={{ color: 'var(--lp-card-fg)' }}
                             >
                                 <svg
-                                    className="ui:w-5 ui:h-5"
+                                    className="w-5 h-5"
                                     fill="none"
                                     viewBox="0 0 24 24"
                                     stroke="currentColor"
@@ -158,13 +158,13 @@ export function Modal({
                 )}
 
                 {/* Body */}
-                <div className="ui:flex-1 ui:overflow-y-auto ui:px-6 ui:py-4 ui:bg-transparent">
+                <div className="flex-1 overflow-y-auto px-6 py-4 bg-transparent">
                     {children}
                 </div>
 
                 {/* Footer */}
                 {footer && (
-                    <div className="ui:px-6 ui:py-4 ui:border-t" style={{ borderColor: 'var(--lp-card-border)', background: 'var(--lp-card-bg)' }}>
+                    <div className="px-6 py-4 border-t" style={{ borderColor: 'var(--lp-card-border)', background: 'var(--lp-card-bg)' }}>
                         {footer}
                     </div>
                 )}

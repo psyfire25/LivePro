@@ -3,9 +3,7 @@
   "private": true,
   "scripts": {
     "build": "turbo run build",
-    "dev": "turbo run dev --concurrency=20",
-    "dev:all": "turbo run build --filter=@repo/ui --filter=@repo/motion && turbo run dev --concurrency=20",
-    "dev:prod": "turbo run build --filter=@repo/ui --filter=@repo/motion && turbo run dev --filter=@repo/ui --filter=@repo/motion --filter=api --filter=production",
+    "dev": "turbo run dev --filter=api --filter=web",
     "lint": "turbo run lint",
     "check-types": "turbo run check-types",
     "test": "turbo run test",
@@ -14,8 +12,6 @@
     "test:e2e": "turbo run test:e2e",
     "test:coverage": "turbo run test:coverage",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
-    "gen:openapi": "(curl -fsSL http://localhost:4000/docs-json -o packages/api-types/schema.json || curl -fsSL http://localhost:4000/api-json -o packages/api-types/schema.json || curl -fsSL http://localhost:4000/api/docs-json -o packages/api-types/schema.json || curl -fsSL http://localhost:4000/api/api-json -o packages/api-types/schema.json) && pnpm --filter @livepro/api-types run gen",
-    "build:api-types": "pnpm --filter @livepro/api-types run build",
     "db:generate": "pnpm -F api run db:generate",
     "db:migrate": "pnpm -F api run db:migrate",
     "db:studio": "pnpm -F api run db:studio",
@@ -23,19 +19,32 @@
     "db:reset": "pnpm -F api run db:reset"
   },
   "devDependencies": {
-    "@types/node": "^22.15.30",
-    "@types/react": "^19.1.0",
-    "openapi-typescript": "^7.9.1",
-    "prettier": "^3.6.0",
-    "prettier-plugin-tailwindcss": "^0.6.11",
-    "turbo": "^2.5.6",
-    "typescript": "^5.9.2"
+    "@types/node": "^22.20.8",
+    "@types/react": "19.3.3",
+    "prettier": "^3.10.2",
+    "prettier-plugin-tailwindcss": "^0.6.14",
+    "turbo": "^2.11.14",
+    "typescript": "^5.9.3"
   },
-  "packageManager": "pnpm@8.15.6",
+  "packageManager": "pnpm@10.34.10",
   "engines": {
-    "node": ">=18"
+    "node": ">=22.13"
   },
-  "dependencies": {
-    "@clerk/nextjs": "^6.35.2"
+  "pnpm": {
+    "overrides": {
+      "react": "19.3.0",
+      "react-dom": "19.3.0",
+      "@types/react": "19.3.3",
+      "@types/react-dom": "19.3.0",
+      "@react-native/metro-config": "0.88.2"
+    },
+    "onlyBuiltDependencies": [
+      "@prisma/engines",
+      "prisma",
+      "esbuild",
+      "@parcel/watcher",
+      "sharp",
+      "unrs-resolver"
+    ]
   }
 }
