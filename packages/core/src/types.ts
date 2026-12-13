@@ -95,12 +95,14 @@ export interface Shift {
   event?: Event | null;
 }
 
+export type StaffingRequestStatus = "PENDING" | "APPROVED" | "REJECTED";
+
 export interface StaffingRequest {
   id: string;
   eventId: string;
   role: string;
   quantity: number;
-  status: "PENDING" | "APPROVED" | "REJECTED" | string;
+  status: StaffingRequestStatus;
   event?: Event;
 }
 

@@ -1,4 +1,4 @@
-import type { ReactNode, SelectHTMLAttributes } from "react";
+import { cloneElement, isValidElement, useId, type ReactNode, type SelectHTMLAttributes } from "react";
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: ReactNode; actions?: ReactNode }) {
   return (
@@ -41,20 +41,30 @@ export function Section({ title, children, actions }: { title: string; children:
   );
 }
 
+/**
+ * A labelled form control. The label points at the control by id rather than
+ * wrapping it: a <select> inside its <label> takes every option's text into
+ * its accessible name.
+ */
 export function Field({ label, children }: { label: string; children: ReactNode }) {
+  const fallbackId = useId();
+  const child = isValidElement<{ id?: string }>(children) ? children : null;
+  const id = child?.props.id ?? fallbackId;
   return (
-    <label className="block text-sm">
-      <span className="mb-1 block font-medium opacity-80">{label}</span>
-      {children}
-    </label>
+    <div className="block text-sm">
+      <label htmlFor={id} className="mb-1 block font-medium opacity-80">{label}</label>
+      {child ? cloneElement(child, { id }) : children}
+    </div>
   );
 }
 
 export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
+  // Full width unless the caller sets a width (w-36 and w-full together: w-full wins).
+  const width = /(^|\s)w-/.test(props.className ?? "") ? "" : "w-full";
   return (
     <select
       {...props}
-      className={`h-9 w-full rounded-md border border-[var(--lp-border)] bg-[var(--lp-card-bg)] px-3 text-sm text-[var(--lp-fg)] ${props.className ?? ""}`}
+      className={`h-9 ${width} rounded-md border border-[var(--lp-border)] bg-[var(--lp-card-bg)] px-3 text-sm text-[var(--lp-fg)] ${props.className ?? ""}`}
     />
   );
 }

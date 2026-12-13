@@ -26,7 +26,7 @@ export default function Dashboard() {
 
   return (
     <>
-      <PageHeader title={ws.name} subtitle={`You're a ${humanize(ws.role).toLowerCase()} here.`} />
+      <PageHeader title={ws.name} subtitle={`Your role: ${humanize(ws.role)}`} />
 
       <div className="grid gap-6 lg:grid-cols-2">
         {hasProduction && (

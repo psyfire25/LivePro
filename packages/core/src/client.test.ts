@@ -35,6 +35,16 @@ describe("createApiClient", () => {
     expect(init.body).toBe(JSON.stringify({ status: "DONE" }));
   });
 
+  it("approves staffing requests", async () => {
+    const f = fakeFetch(200, { id: "r1", status: "APPROVED" });
+    const api = createApiClient({ baseUrl: "http://api", getToken: async () => "t", fetch: f });
+    await api.staffing.setRequestStatus("r 1", "APPROVED");
+    const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("http://api/staffing/requests/r%201/status");
+    expect(init.method).toBe("PATCH");
+    expect(init.body).toBe(JSON.stringify({ status: "APPROVED" }));
+  });
+
   it("throws ApiError with the server message", async () => {
     const f = fakeFetch(403, { message: "Requires MANAGER role or higher" });
     const api = createApiClient({ baseUrl: "http://api", getToken: async () => "t", fetch: f });

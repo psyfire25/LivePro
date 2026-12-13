@@ -1,6 +1,6 @@
 "use client";
 
-import type { Event, RosterEntry } from "@livepro/core";
+import type { Event, RosterEntry, StaffingRequestStatus } from "@livepro/core";
 import { Button, Input } from "@repo/ui";
 import { useState } from "react";
 import { Empty, ErrorNote, Field, Loading, PageHeader, Section, Select } from "@/components/page";
@@ -48,6 +48,8 @@ export default function StaffingPage() {
   const q = query.trim().toLowerCase();
   const people = roster.filter((p) => !q || `${p.name ?? ""} ${p.email}`.toLowerCase().includes(q));
   const upcoming = shifts.filter((s) => new Date(s.endAt).getTime() >= Date.now());
+  // Forms offer events that haven't finished, soonest first.
+  const openEvents = events.filter((e) => new Date(e.endAt).getTime() >= Date.now());
 
   return (
     <>
@@ -62,7 +64,7 @@ export default function StaffingPage() {
                 <li key={p.id} className="flex justify-between py-2 text-sm">
                   <span>
                     <span className="font-medium">{p.name ?? p.email}</span>
-                    {p.name && <span className="ml-2 text-xs opacity-60">{p.email}</span>}
+                    {p.name && !isPlaceholderEmail(p.email) && <span className="ml-2 text-xs opacity-60">{p.email}</span>}
                   </span>
                   <span className="text-xs opacity-60">{p.shifts.length} shift{p.shifts.length === 1 ? "" : "s"}</span>
                 </li>
@@ -72,13 +74,21 @@ export default function StaffingPage() {
         </Section>
 
         <Section title="Staffing requests">
-          {isLead && events.length > 0 && <RequestForm events={events} onSubmit={(i) => act(() => api.staffing.createRequest(i))} />}
+          {isLead && openEvents.length > 0 && <RequestForm events={openEvents} onSubmit={(i) => act(() => api.staffing.createRequest(i))} />}
           {requests.length === 0 ? <Empty>No open requests.</Empty> : (
             <ul className="divide-y divide-[var(--lp-border)]">
               {requests.map((r) => (
-                <li key={r.id} className="flex justify-between py-2 text-sm">
+                <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
                   <span>{r.quantity} × {r.role}{r.event ? ` · ${r.event.name}` : ""}</span>
-                  <span className="text-xs opacity-60">{r.status}</span>
+                  <span className="flex items-center gap-2">
+                    <RequestStatus status={r.status} />
+                    {isManager && r.status === "PENDING" && (
+                      <>
+                        <Button className="h-8 px-3" variant="outline" onClick={() => act(() => api.staffing.setRequestStatus(r.id, "APPROVED"))}>Approve</Button>
+                        <Button className="h-8 px-3" variant="ghost" onClick={() => act(() => api.staffing.setRequestStatus(r.id, "REJECTED"))}>Decline</Button>
+                      </>
+                    )}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -87,7 +97,7 @@ export default function StaffingPage() {
       </div>
 
       <Section title="Upcoming shifts">
-        {isManager && events.length > 0 && <ShiftForm roster={roster} events={events} onSubmit={(i) => act(() => api.staffing.createShift(i))} />}
+        {isManager && openEvents.length > 0 && <ShiftForm roster={roster} events={openEvents} onSubmit={(i) => act(() => api.staffing.createShift(i))} />}
         {upcoming.length === 0 ? <Empty>No upcoming shifts.</Empty> : (
           <table className="w-full text-left text-sm">
             <thead><tr className="opacity-60"><th className="py-1">When</th><th>Who</th><th>Role</th><th>Event</th></tr></thead>
@@ -106,6 +116,20 @@ export default function StaffingPage() {
       </Section>
     </>
   );
+}
+
+/** The API stores user@users.invalid when it couldn't read someone's email from Clerk. */
+const isPlaceholderEmail = (email: string) => email.endsWith("@users.invalid");
+
+const STATUS_STYLE: Record<StaffingRequestStatus, string> = {
+  PENDING: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
+  APPROVED: "bg-green-100 text-green-900 dark:bg-green-950 dark:text-green-200",
+  REJECTED: "bg-slate-200 text-slate-800 dark:bg-slate-800 dark:text-slate-200",
+};
+const STATUS_LABEL: Record<StaffingRequestStatus, string> = { PENDING: "Waiting", APPROVED: "Approved", REJECTED: "Declined" };
+
+function RequestStatus({ status }: { status: StaffingRequestStatus }) {
+  return <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${STATUS_STYLE[status] ?? ""}`}>{STATUS_LABEL[status] ?? status}</span>;
 }
 
 function RequestForm({ events, onSubmit }: { events: Event[]; onSubmit: (i: { eventId: string; role: string; quantity: number }) => Promise<boolean> }) {

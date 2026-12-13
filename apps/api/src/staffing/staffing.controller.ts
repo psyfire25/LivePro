@@ -3,6 +3,9 @@ import {
   Controller,
   ForbiddenException,
   Get,
+  NotFoundException,
+  Param,
+  Patch,
   Post,
   Query,
 } from '@nestjs/common';
@@ -10,6 +13,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { StaffingService } from './staffing.service';
 import { CreateShiftDto } from './dto/create-shift.dto';
 import { CreateStaffingRequestDto } from './dto/create-staffing-request.dto';
+import { UpdateStaffingRequestStatusDto } from './dto/update-staffing-request-status.dto';
 import { AccessService } from '../auth/access.service';
 import { CurrentUser, type AuthUser } from '../auth/current-user.decorator';
 
@@ -86,5 +90,18 @@ export class StaffingController {
     await this.access.assertEvent(user.id, dto.eventId, 'LEAD');
     // New requests always start PENDING; approval is a separate (manager) step.
     return this.staffingService.createRequest({ ...dto, status: undefined });
+  }
+
+  /** Approve or decline a request (managers of the event's workspace). */
+  @Patch('requests/:id/status')
+  async setRequestStatus(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body() dto: UpdateStaffingRequestStatusDto,
+  ) {
+    const req = await this.staffingService.findRequest(id);
+    if (!req) throw new NotFoundException();
+    await this.access.assertEvent(user.id, req.eventId, 'MANAGER');
+    return this.staffingService.setRequestStatus(id, dto.status);
   }
 }

@@ -27,6 +27,7 @@ import type {
   ShiftInput,
   Stage,
   StaffingRequest,
+  StaffingRequestStatus,
   StaffingRequestInput,
   Task,
   TaskInput,
@@ -146,6 +147,9 @@ export function createApiClient({ baseUrl, getToken, fetch: f = fetch }: ApiClie
       requests: () => request<StaffingRequest[]>("GET", "/staffing/requests"),
       createRequest: (input: StaffingRequestInput) =>
         request<StaffingRequest>("POST", "/staffing/requests", input),
+      /** Managers approve or decline a request. */
+      setRequestStatus: (id: string, status: StaffingRequestStatus) =>
+        request<StaffingRequest>("PATCH", `/staffing/requests/${e(id)}/status`, { status }),
     },
 
     notifications: {

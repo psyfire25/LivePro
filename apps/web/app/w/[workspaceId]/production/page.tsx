@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { Button } from "@repo/ui";
 import { Empty, ErrorNote, Loading, PageHeader } from "@/components/page";
 import { useSearch } from "@/components/search-context";
@@ -20,9 +20,14 @@ export default function ProductionPage() {
   const events = useAsync(() => api.events.list(ws.id), [api, ws.id]);
 
   const q = query.trim().toLowerCase();
-  const rows = (events.data ?? []).filter(
+  const matches = (events.data ?? []).filter(
     (e) => !q || e.name.toLowerCase().includes(q) || (e.location ?? "").toLowerCase().includes(q),
   );
+  // Upcoming soonest first, then past events, most recent first.
+  const now = Date.now();
+  const upcoming = matches.filter((e) => new Date(e.endAt).getTime() >= now);
+  const past = matches.filter((e) => new Date(e.endAt).getTime() < now).reverse();
+  const rows = [...upcoming, ...past];
 
   return (
     <>
@@ -61,18 +66,25 @@ export default function ProductionPage() {
               </tr>
             </thead>
             <tbody>
-              {rows.map((e) => (
-                <tr key={e.id} className="border-t border-[var(--lp-border)]">
-                  <td className="p-2">
-                    <Link className="font-medium hover:underline" href={`/w/${ws.id}/production/events/${e.id}`}>
-                      {e.name}
-                    </Link>
-                  </td>
-                  <td className="p-2">{humanize(e.type)}</td>
-                  <td className="p-2">{fmtDateTime(e.startAt)}</td>
-                  <td className="p-2">{fmtDateTime(e.endAt)}</td>
-                  <td className="p-2">{e.location ?? "–"}</td>
-                </tr>
+              {rows.map((e, i) => (
+                <Fragment key={e.id}>
+                  {i === upcoming.length && (
+                    <tr className="border-t border-[var(--lp-border)]">
+                      <th colSpan={5} className="p-2 text-xs font-semibold uppercase tracking-wide opacity-60">Past events</th>
+                    </tr>
+                  )}
+                  <tr className={`border-t border-[var(--lp-border)] ${i >= upcoming.length ? "opacity-70" : ""}`}>
+                    <td className="p-2">
+                      <Link className="font-medium hover:underline" href={`/w/${ws.id}/production/events/${e.id}`}>
+                        {e.name}
+                      </Link>
+                    </td>
+                    <td className="p-2">{humanize(e.type)}</td>
+                    <td className="p-2">{fmtDateTime(e.startAt)}</td>
+                    <td className="p-2">{fmtDateTime(e.endAt)}</td>
+                    <td className="p-2">{e.location ?? "–"}</td>
+                  </tr>
+                </Fragment>
               ))}
             </tbody>
           </table>

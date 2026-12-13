@@ -9,7 +9,7 @@ export class EventsService {
   list(workspaceIds: string[]) {
     return this.prisma.event.findMany({
       where: { workspaceId: { in: workspaceIds } },
-      orderBy: { startAt: 'desc' },
+      orderBy: { startAt: 'asc' },
     });
   }
 

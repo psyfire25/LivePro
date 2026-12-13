@@ -145,4 +145,94 @@ describe('Tenant isolation (e2e)', () => {
     expect(ws.body).toHaveLength(1);
     expect(res.body.workspaceId).toBe(ws.body[0].id);
   });
+
+  it('events and shifts come back soonest first', async () => {
+    const later = await http()
+      .post('/events')
+      .set(as(alice))
+      .send({
+        ...event,
+        name: 'Later',
+        workspaceId: aliceWs,
+        startAt: '2027-08-01T12:00:00.000Z',
+        endAt: '2027-08-01T20:00:00.000Z',
+      })
+      .expect(201);
+    const sooner = await http()
+      .post('/events')
+      .set(as(alice))
+      .send({
+        ...event,
+        name: 'Sooner',
+        workspaceId: aliceWs,
+        startAt: '2027-05-01T12:00:00.000Z',
+        endAt: '2027-05-01T20:00:00.000Z',
+      })
+      .expect(201);
+    const list = await http()
+      .get(`/events?workspaceId=${aliceWs}`)
+      .set(as(alice))
+      .expect(200);
+    const names = list.body.map((e: { name: string }) => e.name);
+    expect(names.indexOf('Sooner')).toBeLessThan(names.indexOf('Alice Fest'));
+    expect(names.indexOf('Alice Fest')).toBeLessThan(names.indexOf('Later'));
+
+    for (const ev of [later.body, sooner.body]) {
+      await http()
+        .post('/staffing/shifts')
+        .set(as(alice))
+        .send({
+          userId: alice,
+          eventId: ev.id,
+          role: 'Crew',
+          startAt: ev.startAt,
+          endAt: ev.endAt,
+        })
+        .expect(201);
+    }
+    const shifts = await http()
+      .get('/staffing/shifts?userId=me')
+      .set(as(alice))
+      .expect(200);
+    const starts = shifts.body.map((x: { startAt: string }) => x.startAt);
+    expect([...starts].sort()).toEqual(starts);
+  });
+
+  it('only managers of the workspace can approve staffing requests', async () => {
+    const req = await http()
+      .post('/staffing/requests')
+      .set(as(alice))
+      .send({ eventId, role: 'Stewards', quantity: 6, status: 'APPROVED' })
+      .expect(201);
+    expect(req.body.status).toBe('PENDING');
+    const path = `/staffing/requests/${req.body.id}/status`;
+
+    await http()
+      .patch(path)
+      .set(as(mallory))
+      .send({ status: 'APPROVED' })
+      .expect(404);
+    await http()
+      .patch(path)
+      .set(as(bob))
+      .send({ status: 'APPROVED' })
+      .expect(403);
+    await http()
+      .patch(path)
+      .set(as(alice))
+      .send({ status: 'MAYBE' })
+      .expect(400);
+    await http()
+      .patch('/staffing/requests/nope/status')
+      .set(as(alice))
+      .send({ status: 'APPROVED' })
+      .expect(404);
+
+    const ok = await http()
+      .patch(path)
+      .set(as(alice))
+      .send({ status: 'APPROVED' })
+      .expect(200);
+    expect(ok.body.status).toBe('APPROVED');
+  });
 });

@@ -3,10 +3,22 @@
 import type { EventDetail, ScheduleItem } from "@livepro/core";
 import { useMemo, useRef, useState } from "react";
 import { ErrorNote } from "@/components/page";
-import { fmtDateTime, fmtTime, humanize } from "@/lib/format";
+import { fmtDateTime, fmtDay, fmtHour, fmtTime, humanize } from "@/lib/format";
 
 const HOUR = 3_600_000;
 const SNAP = 5 * 60_000;
+/** Shortest gap between hour labels, in pixels, so they never overlap. */
+const MIN_LABEL_GAP = 56;
+
+/** Bars are coloured by kind; text on each stays at least 4.5:1. */
+const KIND_STYLE: Record<string, { bar: string; label: string }> = {
+  PERFORMANCE: { bar: "bg-blue-700 hover:bg-blue-800", label: "Performance" },
+  CHANGEOVER: { bar: "bg-slate-500 hover:bg-slate-600", label: "Changeover" },
+  DOORS: { bar: "bg-amber-700 hover:bg-amber-800", label: "Doors and curfew" },
+  CURFEW: { bar: "bg-amber-700 hover:bg-amber-800", label: "Doors and curfew" },
+  NOTE: { bar: "bg-slate-500 hover:bg-slate-600", label: "Note" },
+};
+const kindStyle = (kind: string) => KIND_STYLE[kind] ?? KIND_STYLE.NOTE!;
 
 type Drag = { id: string; mode: "move" | "start" | "end"; x: number; start: number; end: number };
 
@@ -29,12 +41,20 @@ export function Timeline({
   const range = useMemo(() => {
     const start = new Date(event.startAt).getTime();
     const end = Math.max(new Date(event.endAt).getTime(), start + HOUR);
-    const ticks: number[] = [];
+    const hours = (end - start) / HOUR;
+    // Wide enough to read a one-hour set; longer events scroll sideways.
+    const pxPerHour = hours <= 48 ? 72 : hours <= 96 ? 48 : 24;
+    const labelEvery = Math.max(1, Math.ceil(MIN_LABEL_GAP / pxPerHour));
     const first = new Date(start);
-    first.setMinutes(0, 0, 0);
-    for (let t = first.getTime() + HOUR; t < end; t += HOUR) ticks.push(t);
-    return { start, end, total: end - start, ticks };
+    if (first.getMinutes() || first.getSeconds() || first.getMilliseconds()) first.setHours(first.getHours() + 1, 0, 0, 0);
+    const ticks: { t: number; label: boolean; midnight: boolean }[] = [];
+    for (let t = first.getTime(); t <= end; t += HOUR) {
+      const d = new Date(t);
+      ticks.push({ t, label: d.getHours() % labelEvery === 0, midnight: d.getHours() === 0 });
+    }
+    return { start, end, total: end - start, ticks, width: Math.ceil(hours * pxPerHour) };
   }, [event.startAt, event.endAt]);
+  const kindsShown = useMemo(() => [...new Set(items.map((i) => kindStyle(i.kind).label))], [items]);
 
   const lanes = useMemo(() => {
     const ids = new Set(event.stages.map((s) => s.id));
@@ -77,22 +97,52 @@ export function Timeline({
   return (
     <div onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
       <ErrorNote error={error} />
-      <div className="lp-card overflow-x-auto">
-        <div className="min-w-[640px]">
-          <div className="grid grid-cols-[10rem_1fr] text-xs opacity-60">
-            <div className="py-1">Stage</div>
-            <div ref={surface} className="relative h-5">
-              {range.ticks.map((t) => (
-                <span key={t} className="absolute -translate-x-1/2" style={{ left: `${pct(t)}%` }}>{fmtTime(new Date(t).toISOString())}</span>
-              ))}
-            </div>
+      {kindsShown.length > 1 && (
+        <ul className="mb-3 flex flex-wrap gap-4 text-xs" aria-label="Key">
+          {Object.values(KIND_STYLE)
+            .filter((k, i, all) => kindsShown.includes(k.label) && all.findIndex((x) => x.label === k.label) === i)
+            .map((k) => (
+              <li key={k.label} className="flex items-center gap-1.5">
+                <span className={`inline-block h-3 w-3 rounded-sm ${k.bar}`} aria-hidden />
+                {k.label}
+              </li>
+            ))}
+        </ul>
+      )}
+      <div className="lp-card overflow-x-auto p-0">
+        <div className="grid grid-cols-[9rem_auto]" style={{ minWidth: "100%" }}>
+          {/* Header: days and hours. The stage column stays put while the times scroll. */}
+          <div className="sticky left-0 z-10 bg-[var(--lp-card-bg)] px-3 pt-2 text-xs opacity-60">Stage</div>
+          <div ref={surface} className="relative h-10 text-xs" style={{ width: range.width, minWidth: "100%" }}>
+            <span className="absolute top-1 left-1 font-semibold">{fmtDay(event.startAt)}</span>
+            {range.ticks.map(({ t, label, midnight }) => (
+              <span key={t}>
+                {midnight && pct(t) > 3 && (
+                  <span className="absolute top-1 pl-1 font-semibold" style={{ left: `${pct(t)}%` }}>{fmtDay(new Date(t).toISOString())}</span>
+                )}
+                {label && pct(t) < 98 && (
+                  <span
+                    className={`absolute bottom-1 whitespace-nowrap opacity-60 ${pct(t) < 1 ? "pl-1" : "-translate-x-1/2"}`}
+                    style={{ left: `${pct(t)}%` }}
+                  >
+                    {fmtHour(new Date(t).toISOString())}
+                  </span>
+                )}
+              </span>
+            ))}
           </div>
           {lanes.map((lane) => (
-            <div key={lane.key} className="grid grid-cols-[10rem_1fr] border-t border-[var(--lp-border)]">
-              <div className="truncate py-3 pr-2 text-sm font-medium">{lane.label}</div>
-              <div className="relative h-11">
-                {range.ticks.map((t) => (
-                  <span key={t} className="absolute inset-y-0 border-l border-[var(--lp-border)]" style={{ left: `${pct(t)}%` }} />
+            <div key={lane.key} className="contents">
+              <div className="sticky left-0 z-10 truncate border-t border-[var(--lp-border)] bg-[var(--lp-card-bg)] px-3 py-3 text-sm font-medium">
+                {lane.label}
+              </div>
+              <div className="relative h-12 border-t border-[var(--lp-border)]">
+                {range.ticks.map(({ t, midnight }) => (
+                  <span
+                    key={t}
+                    className={`absolute inset-y-0 border-l ${midnight ? "border-[var(--lp-fg)] opacity-30" : "border-[var(--lp-border)]"}`}
+                    style={{ left: `${pct(t)}%` }}
+                  />
                 ))}
                 {lane.items.map((it) => {
                   const s = new Date(it.startAt).getTime();
@@ -109,12 +159,13 @@ export function Timeline({
                       key={it.id}
                       role="button"
                       tabIndex={0}
+                      aria-label={`${it.title}, ${humanize(it.kind)}, ${fmtTime(it.startAt)} to ${fmtTime(it.endAt)}`}
                       title={`${it.title} (${fmtTime(it.startAt)}–${fmtTime(it.endAt)})`}
                       onPointerDown={start("move")}
                       onDoubleClick={() => setSelected(it)}
                       onKeyDown={(k) => k.key === "Enter" && setSelected(it)}
-                      className={`group absolute top-2 h-7 touch-none select-none overflow-hidden rounded-md bg-blue-600/85 px-2 text-xs leading-7 text-white whitespace-nowrap text-ellipsis hover:bg-blue-600 ${editable ? "cursor-grab active:cursor-grabbing" : ""}`}
-                      style={{ left: `${left}%`, width: `${width}%` }}
+                      className={`group absolute top-2 h-8 touch-none select-none overflow-hidden rounded-md px-2 text-xs leading-8 text-white whitespace-nowrap text-ellipsis ${kindStyle(it.kind).bar} ${editable ? "cursor-grab active:cursor-grabbing" : ""}`}
+                      style={{ left: `calc(${left}% + 1px)`, width: `calc(${width}% - 2px)` }}
                     >
                       {it.title}
                       {editable && (

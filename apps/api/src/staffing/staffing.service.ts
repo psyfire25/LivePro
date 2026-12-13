@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateShiftDto } from './dto/create-shift.dto';
 import { CreateStaffingRequestDto } from './dto/create-staffing-request.dto';
+import type { StaffingRequestStatus } from './dto/update-staffing-request-status.dto';
 
 const PUBLIC_USER = { id: true, name: true, email: true } as const;
 
@@ -51,6 +52,7 @@ export class StaffingService {
         user: { select: PUBLIC_USER },
         event: true,
       },
+      orderBy: { startAt: 'asc' },
     });
   }
 
@@ -73,6 +75,22 @@ export class StaffingService {
       include: {
         event: true,
       },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  findRequest(id: string) {
+    return this.prisma.staffingRequest.findUnique({
+      where: { id },
+      select: { id: true, eventId: true },
+    });
+  }
+
+  setRequestStatus(id: string, status: StaffingRequestStatus) {
+    return this.prisma.staffingRequest.update({
+      where: { id },
+      data: { status },
+      include: { event: true },
     });
   }
 

@@ -38,7 +38,7 @@ export default function EventScreen() {
             {e.scheduleItems.length === 0 ? <Empty>Nothing scheduled yet.</Empty> : e.scheduleItems.map((s) => (
               <Card key={s.id}>
                 <T variant="muted">{fmtTime(s.startAt)}–{fmtTime(s.endAt)} · {stage(s.stageId) ?? "General"}</T>
-                <T>{s.title}{s.artist ? ` (${s.artist})` : ""}</T>
+                <T>{s.title}{s.artist && !s.title.toLowerCase().includes(s.artist.toLowerCase()) ? ` (${s.artist})` : ""}</T>
               </Card>
             ))}
           </Section>
