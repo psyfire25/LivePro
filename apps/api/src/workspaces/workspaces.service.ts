@@ -8,6 +8,8 @@ export interface WorkspaceSummary {
   name: string;
   role: WorkspaceRole;
   modules: ModuleName[];
+  /** ISO 4217 code for money shown in this workspace. */
+  currency: string;
 }
 
 const SUMMARY_SELECT = {
@@ -16,6 +18,7 @@ const SUMMARY_SELECT = {
     select: {
       id: true,
       name: true,
+      currency: true,
       entitlements: { where: { status: 'active' }, select: { module: true } },
     },
   },
@@ -26,6 +29,7 @@ type MemberRow = {
   workspace: {
     id: string;
     name: string;
+    currency: string;
     entitlements: { module: ModuleName }[];
   };
 };
@@ -35,6 +39,7 @@ const toSummary = (m: MemberRow): WorkspaceSummary => ({
   name: m.workspace.name,
   role: m.role,
   modules: m.workspace.entitlements.map((e) => e.module),
+  currency: m.workspace.currency,
 });
 
 @Injectable()
@@ -88,6 +93,12 @@ export class WorkspacesService {
         entitlements: { create: modules.map((module) => ({ module })) },
       },
     });
-    return { id: ws.id, name: ws.name, role: 'DIRECTOR', modules };
+    return {
+      id: ws.id,
+      name: ws.name,
+      role: 'DIRECTOR',
+      modules,
+      currency: ws.currency,
+    };
   }
 }
