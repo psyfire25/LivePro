@@ -16,8 +16,12 @@ permissions:
 env:
   NODE_VERSION: 24
   # Builds need a syntactically valid Clerk key; it is never used to sign in.
-  NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: pk_test_Y2xlcmsuZXhhbXBsZS5jb20k
-  CLERK_SECRET_KEY: sk_test_ci_placeholder
+  # Placeholder keys in Clerk's production format. With a development-format
+  # key (pk_test_) the middleware first redirects every new visitor to Clerk's
+  # servers for a handshake, which a placeholder domain can't answer, so the
+  # e2e tests would never reach the page.
+  NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: pk_live_Y2xlcmsuZXhhbXBsZS5jb20k
+  CLERK_SECRET_KEY: sk_live_ci_placeholder
   NEXT_PUBLIC_CLERK_SIGN_IN_URL: /sign-in
   NEXT_PUBLIC_CLERK_SIGN_UP_URL: /sign-up
 
