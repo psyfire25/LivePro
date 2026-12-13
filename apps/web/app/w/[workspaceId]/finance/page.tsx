@@ -51,7 +51,7 @@ export default function FinanceOverviewPage() {
       {header}
       <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Income" value={money(totals.incomeMinor)} note={totals.dueMinor ? `${money(totals.dueMinor)} still to come in` : "All received"} />
-        <Stat label="Costs" value={money(totals.expenseMinor)} note={totals.owedMinor ? `${money(totals.owedMinor)} still to pay` : "All paid"} />
+        <Stat label="Costs" value={money(totals.expenseMinor)} note={`${money(totals.expenseMinor - totals.owedMinor)} paid so far`} />
         <Stat
           label="Net"
           value={money(totals.netMinor)}
@@ -106,12 +106,12 @@ export default function FinanceOverviewPage() {
           ) : (
             <ul className="space-y-2">
               {costs.sort((a, b) => b.actualMinor - a.actualMinor).map((c) => (
-                <li key={c.category} className="grid grid-cols-[7rem_1fr_auto] items-center gap-3 text-sm">
+                <li key={c.category} className="grid grid-cols-[7rem_1fr_7rem] items-center gap-3 text-sm">
                   <span>{categoryLabel(c.category)}</span>
                   <span className="h-2 rounded-full bg-[var(--lp-nav-hover)]" aria-hidden>
                     <span className="block h-full rounded-full bg-blue-700" style={{ width: `${(c.actualMinor / maxCost) * 100}%` }} />
                   </span>
-                  <span className="tabular-nums">{money(c.actualMinor)}</span>
+                  <span className="text-right tabular-nums">{money(c.actualMinor)}</span>
                 </li>
               ))}
             </ul>

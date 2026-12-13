@@ -119,8 +119,8 @@ export default function EventFinancePage() {
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="text-xs opacity-70">{e.paid ? (e.kind === "INCOME" ? "✓ Received" : "✓ Paid") : e.kind === "INCOME" ? "To come in" : "To pay"}</span>
-                  <span className="font-medium tabular-nums">{e.kind === "INCOME" ? "+" : "−"}{money(e.amountMinor)}</span>
+                  <span className="w-20 text-right text-xs opacity-70">{e.paid ? (e.kind === "INCOME" ? "✓ Received" : "✓ Paid") : e.kind === "INCOME" ? "To come in" : "To pay"}</span>
+                  <span className="w-28 text-right font-medium tabular-nums">{e.kind === "INCOME" ? "+" : "−"}{money(e.amountMinor)}</span>
                 </div>
               </li>
             ))}
@@ -142,14 +142,14 @@ function BudgetTable({ summary: s, money }: { summary: EventFinance; money: (m: 
         const lines = s.lines.filter((l) => l.kind === kind);
         if (!lines.length) return null;
         return (
-          <table key={kind} className="mb-4 w-full text-left text-sm">
+          <table key={kind} className="mb-4 w-full table-fixed text-left text-sm">
             <caption className="mb-1 text-left text-xs font-semibold uppercase tracking-wide opacity-70">{kind === "EXPENSE" ? "Costs" : "Income"}</caption>
             <thead>
               <tr className="text-xs opacity-70">
-                <th className="py-1 pr-2 font-medium">Category</th>
-                <th className="p-1 text-right font-medium">Budget</th>
-                <th className="p-1 text-right font-medium">Actual</th>
-                <th className="p-1 font-medium">{kind === "EXPENSE" ? "Spent" : "Reached"}</th>
+                <th className="w-1/4 py-1 pr-2 font-medium">Category</th>
+                <th className="w-1/6 p-1 text-right font-medium">Budget</th>
+                <th className="w-1/6 p-1 text-right font-medium">Actual</th>
+                <th className="p-1 pl-4 font-medium">{kind === "EXPENSE" ? "Spent" : "Reached"}</th>
               </tr>
             </thead>
             <tbody>
@@ -158,7 +158,7 @@ function BudgetTable({ summary: s, money }: { summary: EventFinance; money: (m: 
                   <td className="py-2 pr-2">{categoryLabel(l.category)}</td>
                   <td className="p-1 text-right tabular-nums">{l.budgetMinor ? money(l.budgetMinor) : "–"}</td>
                   <td className="p-1 text-right tabular-nums">{money(l.actualMinor)}</td>
-                  <td className="p-1">
+                  <td className="p-1 pl-4">
                     {kind === "EXPENSE" ? (
                       <BudgetBar actual={l.actualMinor} budget={l.budgetMinor} label={`${categoryLabel(l.category)} spent against budget`} />
                     ) : l.budgetMinor ? (

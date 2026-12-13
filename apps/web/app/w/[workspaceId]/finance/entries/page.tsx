@@ -72,7 +72,7 @@ function Ledger() {
         />
       )}
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <Select aria-label="Show" className="w-36" value={kind} onChange={(e) => setKind(e.target.value as EntryKind | "")}>
+        <Select aria-label="Show" className="w-48" value={kind} onChange={(e) => setKind(e.target.value as EntryKind | "")}>
           <option value="">Costs and income</option>
           <option value="EXPENSE">Costs</option>
           <option value="INCOME">Income</option>

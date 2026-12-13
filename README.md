@@ -1,8 +1,8 @@
 # LivePro
 
 Software for running live events. One workspace covers production (events,
-stages, run of show, tasks), staffing (crew, shifts, requests), talent, finance
-and traders (point of sale, kitchen display, stock and sales reports for the
+stages, run of show, tasks), staffing (crew, shifts, requests), talent (artists,
+riders and bookings), finance (costs, income and budgets per event) and traders (point of sale, kitchen display, stock and sales reports for the
 food and drink businesses trading at events). It runs on the web and on iOS and Android.
 
 ## What's in the repo
