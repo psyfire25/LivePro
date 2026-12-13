@@ -18,6 +18,8 @@ export interface WorkspaceSummary {
   name: string;
   role: WorkspaceRole;
   modules: ModuleName[];
+  /** ISO 4217 code for money in this workspace. */
+  currency: string;
 }
 
 export interface WorkspaceMember {
@@ -69,6 +71,8 @@ export interface ScheduleItem {
   endAt: string;
   notes: string | null;
   artist: string | null;
+  /** Set when the slot comes from a confirmed Talent booking; change it there. */
+  bookingId: string | null;
 }
 
 export interface EventDetail extends Event {

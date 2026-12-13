@@ -45,6 +45,21 @@ describe("createApiClient", () => {
     expect(init.body).toBe(JSON.stringify({ status: "APPROVED" }));
   });
 
+  it("reaches talent and finance under the workspace", async () => {
+    const f = fakeFetch(200, []);
+    const api = createApiClient({ baseUrl: "http://api", getToken: async () => "t", fetch: f });
+    await api.talent("w1").bookings({ eventId: "e1" });
+    await api.finance("w1").entries({ kind: "EXPENSE", unpaid: true });
+    await api.finance("w1").setBudget("e1", [{ kind: "INCOME", category: "TICKETS", amountMinor: 100 }]);
+    const calls = f.mock.calls as unknown as [string, RequestInit][];
+    expect(calls.map(([u]) => u)).toEqual([
+      "http://api/workspaces/w1/talent/bookings?eventId=e1",
+      "http://api/workspaces/w1/finance/entries?kind=EXPENSE&unpaid=true",
+      "http://api/workspaces/w1/finance/events/e1/budget",
+    ]);
+    expect(calls[2]![1].method).toBe("PUT");
+  });
+
   it("throws ApiError with the server message", async () => {
     const f = fakeFetch(403, { message: "Requires MANAGER role or higher" });
     const api = createApiClient({ baseUrl: "http://api", getToken: async () => "t", fetch: f });

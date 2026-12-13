@@ -208,6 +208,16 @@ describe('Talent and Finance (e2e)', () => {
       }),
     );
 
+    await http()
+      .delete(`/events/${eventId}/schedule/${slot.id}`)
+      .set(as(owner))
+      .expect(400);
+    await http()
+      .patch(`/events/${eventId}/schedule/${slot.id}`)
+      .set(as(owner))
+      .send({ title: 'Renamed' })
+      .expect(400);
+
     const entries = await http()
       .get(`${finance()}/entries?eventId=${eventId}`)
       .set(as(manager))

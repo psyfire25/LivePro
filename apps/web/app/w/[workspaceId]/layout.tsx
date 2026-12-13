@@ -10,7 +10,7 @@ import { SearchProvider, useSearch } from "@/components/search-context";
 import { WorkspaceProvider } from "@/components/workspace-context";
 import { useApi } from "@/lib/api";
 import { humanize } from "@/lib/format";
-import { MODULE_ROUTES } from "@/lib/modules";
+import { MODULE_ROUTES, visibleModules } from "@/lib/modules";
 import { useAsync } from "@/lib/use-async";
 
 export default function WorkspaceLayout({ children }: { children: ReactNode }) {
@@ -34,7 +34,7 @@ function Shell({ children }: { children: ReactNode }) {
   const base = `/w/${workspaceId}`;
   const nav: NavItem[] = [
     { href: base, label: "Dashboard", icon: "🏠", active: pathname === base },
-    ...(ws.data?.modules ?? []).flatMap((m) => {
+    ...(ws.data ? visibleModules(ws.data.modules, ws.data.role) : []).flatMap((m) => {
       const r = MODULE_ROUTES[m];
       if (!r) return [];
       const href = `${base}/${r.path}`;
