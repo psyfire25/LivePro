@@ -51,7 +51,7 @@ td:first-child{font-weight:700}
   <div class="wrap">
     <h1>Festival outreach kit: first year free on a three‑year agreement</h1>
     <p>Internal. Everything needed to send the founding partner offer to festivals: the email sequence, a LinkedIn note, a call script, objection answers, and the terms to settle before anything goes out.</p>
-    <p class="note"><b>Before sending:</b> agree the annual licence price for years two and three, confirm the 31 March 2027 deadline, and have the three‑year agreement reviewed. Words in CAPITALS in the templates are the fields to fill per festival.</p>
+    <p class="note"><b>Before sending:</b> agree the annual licence price for years two and three, define “net trader sales” and how the 2% is collected, confirm the 31 March 2027 deadline, and have the three‑year agreement reviewed. Words in CAPITALS in the templates are the fields to fill per festival.</p>
   </div>
 </header>
 
@@ -115,19 +115,20 @@ td:first-child{font-weight:700}
 {
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const emails=[
-{t:'Email 1 · The offer',s:'Subject: FESTIVAL NAME: your first year of LivePro, free',b:`Hi FIRST NAME,
+{t:'Email 1 · The offer',s:'Subject: FESTIVAL NAME: your first year of LivePro, licence-free',b:`Hi FIRST NAME,
 
 Running FESTIVAL NAME means stage schedules, crew rosters, supplier lists and show-day calls spread across spreadsheets, group chats and too many logins.
 
-LivePro puts all of it in one workspace your whole team shares: run of show for every stage, crew shifts and staffing requests, suppliers linked to each event, and alerts that reach the right people when a changeover moves.
+LivePro puts all of it in one workspace your whole team shares: run of show for every stage, crew shifts and staffing requests, artists, budgets and invoices, and alerts that reach the right people when a changeover moves.
 
 We're signing a small group of founding partner festivals, and the offer is simple:
 
-• Your first 12 months are free, from the day you go live
-• Your price for years two and three is locked when you sign
+• No licence fee for your first 12 months, from the day you go live
+• Your licence price for years two and three is locked when you sign
 • Onboarding, data import and team training are included
+• In return, we take 2% of net trader sales at your festival, so we do well when you do
 
-That's 33% off the full three-year cost, with no price rises.
+That's a third off your licence fees over three years, with no price rises.
 
 Here's the one-page overview: BROCHURE LINK
 
@@ -136,9 +137,9 @@ Worth a 30-minute demo before your 2027 planning ramps up?
 Best,
 YOUR NAME
 LivePro`},
-{t:'Email 2 · Nudge',s:'Subject: Re: FESTIVAL NAME: your first year of LivePro, free',b:`Hi FIRST NAME,
+{t:'Email 2 · Nudge',s:'Subject: Re: FESTIVAL NAME: your first year of LivePro, licence-free',b:`Hi FIRST NAME,
 
-Just bringing this back to the top of your inbox. The short version: a full festival season on LivePro at no cost, and a locked price after that.
+Just bringing this back to the top of your inbox. The short version: a full festival season on LivePro with no licence fee, a locked price after that, and 2% of net trader sales so our success is tied to yours.
 
 If someone else on your team looks after production or crew planning, I'd be grateful if you could point me their way.
 
@@ -150,7 +151,7 @@ Picture the main stage running 20 minutes behind at FESTIVAL NAME. Today, how ma
 
 In LivePro you change the run of show once, and every affected team gets the alert on their phone.
 
-Our founding partner offer still stands: your first year free on a three-year agreement, with your price locked from year two. Overview here: BROCHURE LINK
+Our founding partner offer still stands: no licence fee for your first year on a three-year agreement, your price locked from year two, and 2% of net trader sales. Overview here: BROCHURE LINK
 
 Could I show you in 30 minutes, any day that suits?
 
@@ -158,13 +159,13 @@ Best,
 YOUR NAME`},
 {t:'Email 4 · Deadline',s:'Subject: Founding partner places close 31 March',b:`Hi FIRST NAME,
 
-Last note from me. Founding partner places for LivePro close on 31 March 2027, and after that the free first year won't be available.
+Last note from me. Founding partner places for LivePro close on 31 March 2027, and after that the licence-free first year won't be available.
 
 If 2027 isn't the year, no problem, just let me know and I'll stop writing. If it might be, reply with a time and I'll set up a demo.
 
 Best,
 YOUR NAME`}];
-const social=[{t:'LinkedIn note',s:'Under 300 characters',b:`Hi FIRST NAME, I work on LivePro, one workspace for festival production, crew and show-day alerts. We're offering a small group of festivals their first year free on a three-year agreement. Would you be open to a quick look before 2027 planning?`}];
+const social=[{t:'LinkedIn note',s:'Under 300 characters',b:`Hi FIRST NAME, I work on LivePro, one workspace for festival production, crew and show-day alerts. We're offering a small group of festivals their first year licence-free on a three-year agreement. Would you be open to a quick look before 2027 planning?`}];
 const tpl=(e,i)=>`<article class="tpl"><header><div><h3>${esc(e.t)}</h3><span>${esc(e.s)}</span></div><button type="button" data-i="${i}">Copy</button></header><pre id="tpl-${i}">${esc((e.s.startsWith('Subject')?e.s+'\n\n':'')+e.b)}</pre></article>`;
 const all=[...emails,...social];
 document.getElementById('tpls').innerHTML=emails.map(tpl).join('');
@@ -175,7 +176,7 @@ const call=[
 ['Open, 1 min','Who you are, why you called them specifically, and ask whether now is a fair time.'],
 ['Find the pain, 3 min','How do you run the stage schedule today? How does crew find out about shift changes? What broke last season?'],
 ['Show the fix, 3 min','Tie each answer to one feature: run of show, rosters and staffing requests, show‑day alerts.'],
-['Make the offer, 2 min','First 12 months free from go‑live, price locked for years two and three, onboarding included. 33% off the three‑year total.'],
+['Make the offer, 2 min','No licence fee for 12 months from go‑live, price locked for years two and three, onboarding included. In return LivePro takes 2% of net trader sales. Say the 2% plainly, early, never as small print.'],
 ['Book the next step, 1 min','Diary a 30‑minute demo with whoever owns production and crew. Send the brochure link straight after.']];
 document.getElementById('call-steps').innerHTML=call.map(([h,p])=>`<div class="card"><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('');
 
@@ -184,7 +185,8 @@ const obj=[
 ['We already use spreadsheets and they work.','They work until something changes on show day. LivePro keeps the familiar planning, adds live alerts, and next year starts from this year.'],
 ['Our team won\'t adopt another tool.','We do the setup and import and train each team. Crew only need to see their own shifts and alerts.'],
 ['What if you go out of business?','Your data can be exported at any time. Have the agreement say what happens to data and service in that case.'],
-['Talent and Finance aren\'t ready yet.','Production, staffing and alerts are the core. Talent and Finance join founding partners at no extra cost as they launch.'],
+['Why should you take a cut of our traders?','It replaces most of the licence in year one and keeps our income tied to how well your event does. A quiet year costs you less.'],
+['Our traders won\'t accept another deduction.','Settle who carries the 2%: the festival from its own trader income, or passed on to traders. Have a clear answer before the call.'],
 ['Can we do one year instead?','The free first year is only for three‑year founding partners. Offer a standard one‑year licence at full price if they insist.']];
 document.getElementById('obj').innerHTML=obj.map(([h,p])=>`<div class="card"><h3>“${esc(h)}”</h3><p>${esc(p)}</p></div>`).join('');
 
@@ -194,7 +196,8 @@ const terms=[
 ['Deadline','Sign before 31 March 2027','Confirm or change the date; cap on founding partner places'],
 ['Exit terms','Not stated','Early termination fee, and whether the free year is repaid if they leave early'],
 ['Multi‑festival groups','Shaped around them','Pricing for promoters running several events'],
-['New modules','Talent and Finance included','Which future modules count, and indicative launch timing'],
+['Full suite','Production, Staffing, Talent, Finance from day one','Confirm every module is live before the first send'],
+['Trader share','2% of net trader sales, every year incl. year one','Define net (after VAT, refunds, card fees?), who pays it (festival or traders), how sales are reported and audited, when it is paid, and any minimum or cap'],
 ['Data','Export any time','Format, retention after the term ends, and GDPR data processing agreement'],
 ['Service level','Not stated','Uptime commitment and show‑day support hours'],
 ['Payment','Not stated','Annual in advance or monthly from year two; payment terms']];
