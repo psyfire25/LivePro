@@ -49,9 +49,9 @@ td:first-child{font-weight:700}
 
 <header class="band">
   <div class="wrap">
-    <h1>Festival outreach kit: first year free on a five‑year agreement</h1>
+    <h1>Festival outreach kit: first year free on a three‑year agreement</h1>
     <p>Internal. Everything needed to send the founding partner offer to festivals: the email sequence, a LinkedIn note, a call script, objection answers, and the terms to settle before anything goes out.</p>
-    <p class="note"><b>Before sending:</b> agree the annual licence price for years two to five, confirm the 31 March 2027 deadline, and have the five‑year agreement reviewed. Words in CAPITALS in the templates are the fields to fill per festival.</p>
+    <p class="note"><b>Before sending:</b> agree the annual licence price for years two and three, confirm the 31 March 2027 deadline, and have the three‑year agreement reviewed. Words in CAPITALS in the templates are the fields to fill per festival.</p>
   </div>
 </header>
 
@@ -124,10 +124,10 @@ LivePro puts all of it in one workspace your whole team shares: run of show for 
 We're signing a small group of founding partner festivals, and the offer is simple:
 
 • Your first 12 months are free, from the day you go live
-• Your price for years two to five is locked when you sign
+• Your price for years two and three is locked when you sign
 • Onboarding, data import and team training are included
 
-That's 20% off the full five-year cost, with no price rises.
+That's 33% off the full three-year cost, with no price rises.
 
 Here's the one-page overview: BROCHURE LINK
 
@@ -150,7 +150,7 @@ Picture the main stage running 20 minutes behind at FESTIVAL NAME. Today, how ma
 
 In LivePro you change the run of show once, and every affected team gets the alert on their phone.
 
-Our founding partner offer still stands: your first year free on a five-year agreement, with your price locked from year two. Overview here: BROCHURE LINK
+Our founding partner offer still stands: your first year free on a three-year agreement, with your price locked from year two. Overview here: BROCHURE LINK
 
 Could I show you in 30 minutes, any day that suits?
 
@@ -164,7 +164,7 @@ If 2027 isn't the year, no problem, just let me know and I'll stop writing. If i
 
 Best,
 YOUR NAME`}];
-const social=[{t:'LinkedIn note',s:'Under 300 characters',b:`Hi FIRST NAME, I work on LivePro, one workspace for festival production, crew and show-day alerts. We're offering a small group of festivals their first year free on a five-year agreement. Would you be open to a quick look before 2027 planning?`}];
+const social=[{t:'LinkedIn note',s:'Under 300 characters',b:`Hi FIRST NAME, I work on LivePro, one workspace for festival production, crew and show-day alerts. We're offering a small group of festivals their first year free on a three-year agreement. Would you be open to a quick look before 2027 planning?`}];
 const tpl=(e,i)=>`<article class="tpl"><header><div><h3>${esc(e.t)}</h3><span>${esc(e.s)}</span></div><button type="button" data-i="${i}">Copy</button></header><pre id="tpl-${i}">${esc((e.s.startsWith('Subject')?e.s+'\n\n':'')+e.b)}</pre></article>`;
 const all=[...emails,...social];
 document.getElementById('tpls').innerHTML=emails.map(tpl).join('');
@@ -175,21 +175,21 @@ const call=[
 ['Open, 1 min','Who you are, why you called them specifically, and ask whether now is a fair time.'],
 ['Find the pain, 3 min','How do you run the stage schedule today? How does crew find out about shift changes? What broke last season?'],
 ['Show the fix, 3 min','Tie each answer to one feature: run of show, rosters and staffing requests, show‑day alerts.'],
-['Make the offer, 2 min','First 12 months free from go‑live, price locked for years two to five, onboarding included. 20% off the five‑year total.'],
+['Make the offer, 2 min','First 12 months free from go‑live, price locked for years two and three, onboarding included. 33% off the three‑year total.'],
 ['Book the next step, 1 min','Diary a 30‑minute demo with whoever owns production and crew. Send the brochure link straight after.']];
 document.getElementById('call-steps').innerHTML=call.map(([h,p])=>`<div class="card"><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('');
 
 const obj=[
-['Five years is a long commitment.','The free year is what makes the term worth it: you get a full season to prove it before paying anything, and the price can never rise on you.'],
+['Three years is a long commitment.','The free year is what makes the term worth it: you get a full season to prove it before paying anything, and the price can never rise on you.'],
 ['We already use spreadsheets and they work.','They work until something changes on show day. LivePro keeps the familiar planning, adds live alerts, and next year starts from this year.'],
 ['Our team won\'t adopt another tool.','We do the setup and import and train each team. Crew only need to see their own shifts and alerts.'],
 ['What if you go out of business?','Your data can be exported at any time. Have the agreement say what happens to data and service in that case.'],
 ['Talent and Finance aren\'t ready yet.','Production, staffing and alerts are the core. Talent and Finance join founding partners at no extra cost as they launch.'],
-['Can we do one year instead?','The free first year is only for five‑year founding partners. Offer a standard one‑year licence at full price if they insist.']];
+['Can we do one year instead?','The free first year is only for three‑year founding partners. Offer a standard one‑year licence at full price if they insist.']];
 document.getElementById('obj').innerHTML=obj.map(([h,p])=>`<div class="card"><h3>“${esc(h)}”</h3><p>${esc(p)}</p></div>`).join('');
 
 const terms=[
-['Annual licence','Locked price for years two to five','The actual figure, per festival or by size, and whether VAT is extra'],
+['Annual licence','Locked price for years two and three','The actual figure, per festival or by size, and whether VAT is extra'],
 ['Free period','12 months from go‑live','Latest go‑live date, so a signing in March 2027 doesn\'t slip into 2028'],
 ['Deadline','Sign before 31 March 2027','Confirm or change the date; cap on founding partner places'],
 ['Exit terms','Not stated','Early termination fee, and whether the free year is repaid if they leave early'],
