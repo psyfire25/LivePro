@@ -51,7 +51,7 @@ td:first-child{font-weight:700}
   <div class="wrap">
     <h1>Festival outreach kit: first year free on a three‑year agreement</h1>
     <p>Internal. Everything needed to send the founding partner offer to festivals: the email sequence, a LinkedIn note, a call script, objection answers, and the terms to settle before anything goes out.</p>
-    <p class="note"><b>Before sending:</b> agree the annual licence price for years two and three, define “net trader sales” and how the 2% is collected, confirm the 31 March 2027 deadline, and have the three‑year agreement reviewed. Words in CAPITALS in the templates are the fields to fill per festival.</p>
+    <p class="note"><b>Before sending:</b> agree the annual licence price for years two and three, define “net trader sales”, decide who carries the 2%, confirm the 31 March 2027 deadline, and have the three‑year agreement reviewed. Words in CAPITALS in the templates are the fields to fill per festival.</p>
   </div>
 </header>
 
@@ -126,7 +126,7 @@ We're signing a small group of founding partner festivals, and the offer is simp
 • No licence fee for your first 12 months, from the day you go live
 • Your licence price for years two and three is locked when you sign
 • Onboarding, data import and team training are included
-• In return, we take 2% of net trader sales at your festival, so we do well when you do
+• All trader sales run through LivePro, so you see live takings for every stall, and we take 2% of the net, so we do well when you do
 
 That's a third off your licence fees over three years, with no price rises.
 
@@ -176,7 +176,7 @@ const call=[
 ['Open, 1 min','Who you are, why you called them specifically, and ask whether now is a fair time.'],
 ['Find the pain, 3 min','How do you run the stage schedule today? How does crew find out about shift changes? What broke last season?'],
 ['Show the fix, 3 min','Tie each answer to one feature: run of show, rosters and staffing requests, show‑day alerts.'],
-['Make the offer, 2 min','No licence fee for 12 months from go‑live, price locked for years two and three, onboarding included. In return LivePro takes 2% of net trader sales. Say the 2% plainly, early, never as small print.'],
+['Make the offer, 2 min','No licence fee for 12 months from go‑live, price locked for years two and three, onboarding included. All trader sales run through LivePro and we take 2% of the net. Say both plainly, early, never as small print. Sell the live takings view as the benefit.'],
 ['Book the next step, 1 min','Diary a 30‑minute demo with whoever owns production and crew. Send the brochure link straight after.']];
 document.getElementById('call-steps').innerHTML=call.map(([h,p])=>`<div class="card"><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('');
 
@@ -186,6 +186,7 @@ const obj=[
 ['Our team won\'t adopt another tool.','We do the setup and import and train each team. Crew only need to see their own shifts and alerts.'],
 ['What if you go out of business?','Your data can be exported at any time. Have the agreement say what happens to data and service in that case.'],
 ['Why should you take a cut of our traders?','It replaces most of the licence in year one and keeps our income tied to how well your event does. A quiet year costs you less.'],
+['Our traders have their own card machines and tills.','Every trader sale must run through LivePro: it\'s a condition of the offer. Pitch the upside: live takings across the site and a full record for settlements and disputes.'],
 ['Our traders won\'t accept another deduction.','Settle who carries the 2%: the festival from its own trader income, or passed on to traders. Have a clear answer before the call.'],
 ['Can we do one year instead?','The free first year is only for three‑year founding partners. Offer a standard one‑year licence at full price if they insist.']];
 document.getElementById('obj').innerHTML=obj.map(([h,p])=>`<div class="card"><h3>“${esc(h)}”</h3><p>${esc(p)}</p></div>`).join('');
@@ -197,7 +198,8 @@ const terms=[
 ['Exit terms','Not stated','Early termination fee, and whether the free year is repaid if they leave early'],
 ['Multi‑festival groups','Shaped around them','Pricing for promoters running several events'],
 ['Full suite','Production, Staffing, Talent, Finance from day one','Confirm every module is live before the first send'],
-['Trader share','2% of net trader sales, every year incl. year one','Define net (after VAT, refunds, card fees?), who pays it (festival or traders), how sales are reported and audited, when it is paid, and any minimum or cap'],
+['Trader share','2% of net trader sales, every year incl. year one','Define net (after VAT, refunds, card fees?), who pays it (festival or traders), when it is paid, and any minimum or cap. Sales are recorded in LivePro, so no self-reporting'],
+['All trader sales in LivePro','Every trader sale runs through the app','Write the requirement into the festival\'s trader agreements; decide what happens to sales taken outside the app (penalty, estimate, or a breach); confirm how payments are processed and who bears card fees; check payment and GDPR obligations for recording every transaction'],
 ['Data','Export any time','Format, retention after the term ends, and GDPR data processing agreement'],
 ['Service level','Not stated','Uptime commitment and show‑day support hours'],
 ['Payment','Not stated','Annual in advance or monthly from year two; payment terms']];
