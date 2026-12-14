@@ -69,6 +69,7 @@ model User {
   pushSubscriptions PushSubscription[]
   shifts Shift[]
   ordersTaken Order[]
+  financeEntries FinanceEntry[]
 }
 
 model Event {
@@ -90,6 +91,9 @@ model Event {
   notifications Notification[]
   shifts        Shift[]
   staffingRequests StaffingRequest[]
+  bookings      Booking[]
+  financeEntries FinanceEntry[]
+  budgetLines   BudgetLine[]
 
   @@index([workspaceId])
 }
@@ -102,6 +106,7 @@ model Stage {
   notes   String?
   tasks   Task[]
   items   ScheduleItem[]
+  bookings Booking[]
 }
 
 model Contact {
@@ -175,6 +180,9 @@ model ScheduleItem {
   endAt   DateTime
   notes   String?
   artist  String?
+  /// Set when Talent made this slot from a confirmed booking; it follows the booking.
+  bookingId String?    @unique
+  booking   Booking?   @relation(fields: [bookingId], references: [id], onDelete: Cascade)
 }
 
 // Subscription & access models
@@ -204,6 +212,9 @@ model Workspace {
   menuItems     MenuItem[]
   stockItems    StockItem[]
   orders        Order[]
+  artists       Artist[]
+  bookings      Booking[]
+  financeEntries FinanceEntry[]
 }
 
 enum WorkspaceRole {
@@ -465,4 +476,128 @@ model OrderItem {
 
   @@index([orderId])
   @@index([menuItemId])
+}
+
+// ─── Talent: the artists a workspace books, and their bookings ──────────────
+
+enum BookingStatus {
+  ENQUIRY
+  OFFERED
+  CONFIRMED
+  CANCELLED
+}
+
+enum ContractStatus {
+  NONE
+  SENT
+  SIGNED
+}
+
+model Artist {
+  id               String    @id @default(cuid())
+  workspaceId      String
+  workspace        Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  name             String
+  genre            String?
+  /// Agent or management, if bookings go through one.
+  agent            String?
+  email            String?
+  phone            String?
+  homeCity         String?
+  /// Usual fee in minor units; new bookings start from it.
+  defaultFeeMinor  Int?
+  techRider        String?
+  hospitalityRider String?
+  notes            String?
+  bookings         Booking[]
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([workspaceId])
+}
+
+model Booking {
+  id           String         @id @default(cuid())
+  workspaceId  String
+  workspace    Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  artistId     String
+  artist       Artist         @relation(fields: [artistId], references: [id], onDelete: Cascade)
+  eventId      String
+  event        Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  stageId      String?
+  stage        Stage?         @relation(fields: [stageId], references: [id], onDelete: SetNull)
+  status       BookingStatus  @default(ENQUIRY)
+  setStart     DateTime?
+  setEnd       DateTime?
+  feeMinor     Int            @default(0)
+  contract     ContractStatus @default(NONE)
+  notes        String?
+  scheduleItem ScheduleItem?
+  financeEntry FinanceEntry?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@index([workspaceId])
+  @@index([eventId])
+  @@index([artistId])
+}
+
+// ─── Finance: money in and out, and budgets per event ───────────────────────
+// Amounts are positive minor units; `kind` says which way the money goes.
+
+enum EntryKind {
+  INCOME
+  EXPENSE
+}
+
+enum FinanceCategory {
+  TALENT
+  PRODUCTION
+  STAFFING
+  VENUE
+  MARKETING
+  EQUIPMENT
+  TICKETS
+  SPONSORSHIP
+  BAR
+  OTHER
+}
+
+model FinanceEntry {
+  id           String          @id @default(cuid())
+  workspaceId  String
+  workspace    Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  /// Entries outlive their event, so the books still add up after a delete.
+  eventId      String?
+  event        Event?          @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  kind         EntryKind
+  category     FinanceCategory
+  description  String
+  counterparty String?
+  amountMinor  Int
+  /// When the money is due or changed hands.
+  date         DateTime
+  paid         Boolean         @default(false)
+  paidAt       DateTime?
+  /// The artist fee for a confirmed booking; kept in step by Talent.
+  bookingId    String?         @unique
+  booking      Booking?        @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+  createdById  String?
+  createdBy    User?           @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  @@index([workspaceId, date])
+  @@index([eventId])
+}
+
+model BudgetLine {
+  id          String          @id @default(cuid())
+  eventId     String
+  event       Event           @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  kind        EntryKind
+  category    FinanceCategory
+  amountMinor Int
+
+  @@unique([eventId, kind, category])
 }

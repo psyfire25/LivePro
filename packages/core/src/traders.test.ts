@@ -36,6 +36,8 @@ describe("money", () => {
     expect(parseMoney("12.5")).toBe(1250);
     expect(parseMoney("£3")).toBe(300);
     expect(parseMoney("0,99")).toBe(99);
+    expect(parseMoney("1,200")).toBe(120000);
+    expect(parseMoney("£1,250.50")).toBe(125050);
     expect(parseMoney("1.999")).toBeNull();
     expect(parseMoney("abc")).toBeNull();
   });

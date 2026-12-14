@@ -12,6 +12,9 @@ import { NotificationsModule } from './notifications/notifications.module';
 import { StaffingModule } from './staffing/staffing.module';
 import { AuthModule } from './auth/auth.module';
 import { TradersModule } from './traders/traders.module';
+import { TalentModule } from './talent/talent.module';
+import { FinanceModule } from './finance/finance.module';
+import { SampleModule } from './sample/sample.module';
 
 @Module({
   imports: [
@@ -25,6 +28,9 @@ import { TradersModule } from './traders/traders.module';
     NotificationsModule,
     StaffingModule,
     TradersModule,
+    TalentModule,
+    FinanceModule,
+    SampleModule,
   ],
   controllers: [AppController, MeController],
   providers: [AppService],

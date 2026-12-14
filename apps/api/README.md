@@ -20,12 +20,14 @@ mobile apps both talk to it through `@livepro/core`.
 | Module | Routes |
 | --- | --- |
 | me | `GET /me` |
-| workspaces | list, get, create (with modules), membership, set member role |
+| workspaces | list, get, create (with modules), membership, set member role; `POST /workspaces/sample` builds a workspace full of sample data for the caller (one each; asking again returns it) |
 | events | list/get/create, scoped to a workspace |
 | stages, tasks, schedule | nested under `/events/:eventId` |
 | staffing | roster, shifts, staffing requests (create; managers approve or decline with `PATCH /staffing/requests/:id/status`) |
 | notifications | in-app notifications, web push and a socket.io gateway |
 | traders | under `/workspaces/:workspaceId/traders`, needs the TRADERS module: settings (currency), menu categories and items with recipes, stock and stock movements, orders (create, idempotent `orders/sync`, kitchen status) and `reports/sales` |
+| talent | under `/workspaces/:workspaceId/talent`, needs the TALENT module: artists and bookings. Everyone sees the line-up; managers make changes and see fees and contact details. A confirmed booking with set times makes a PERFORMANCE slot on the run of show (which can only be changed through the booking), and a confirmed fee makes an unpaid TALENT cost in Finance |
+| finance | under `/workspaces/:workspaceId/finance`, needs the FINANCE module and Manager+: `entries` (costs and income; artist fees can only be marked paid), `events/:eventId/budget` (PUT replaces), `events/:eventId` (budget against actual, plus Traders takings during the event) and `overview` |
 
 ## Develop
 

@@ -14,6 +14,20 @@ import type {
   SyncResult,
 } from "./traders";
 import type {
+  Artist,
+  ArtistDetail,
+  ArtistInput,
+  ArtistSummary,
+  BudgetLine,
+  Booking,
+  BookingInput,
+  EntryKind,
+  EventFinance,
+  FinanceEntry,
+  FinanceEntryInput,
+  FinanceOverview,
+} from "./talent-finance";
+import type {
   Event,
   EventDetail,
   EventInput,
@@ -101,6 +115,8 @@ export function createApiClient({ baseUrl, getToken, fetch: f = fetch }: ApiClie
       get: (id: string) => request<WorkspaceSummary>("GET", `/workspaces/${e(id)}`),
       create: (name: string, modules?: ModuleName[]) =>
         request<WorkspaceSummary>("POST", "/workspaces", { name, modules }),
+      /** A workspace full of sample data; asking again returns the same one. */
+      createSample: () => request<WorkspaceSummary>("POST", "/workspaces/sample"),
       myMembership: (id: string) =>
         request<WorkspaceMember>("GET", `/workspaces/${e(id)}/members/me`),
       setMember: (id: string, userId: string, role: WorkspaceRole) =>
@@ -199,6 +215,49 @@ export function createApiClient({ baseUrl, getToken, fetch: f = fetch }: ApiClie
 
         sales: (range: { from?: string; to?: string } = {}) =>
           request<SalesReport>("GET", `${b}/reports/sales${q(range)}`),
+      };
+    },
+
+    /** Artists and bookings for one workspace (needs the TALENT module). */
+    talent: (workspaceId: string) => {
+      const b = `/workspaces/${e(workspaceId)}/talent`;
+      return {
+        artists: () => request<ArtistSummary[]>("GET", `${b}/artists`),
+        artist: (id: string) => request<ArtistDetail>("GET", `${b}/artists/${e(id)}`),
+        createArtist: (input: ArtistInput) => request<Artist>("POST", `${b}/artists`, input),
+        updateArtist: (id: string, input: Partial<ArtistInput>) =>
+          request<Artist>("PATCH", `${b}/artists/${e(id)}`, input),
+        deleteArtist: (id: string) => request<{ ok: true }>("DELETE", `${b}/artists/${e(id)}`),
+
+        bookings: (filter: { eventId?: string; artistId?: string } = {}) =>
+          request<Booking[]>("GET", `${b}/bookings${q(filter)}`),
+        createBooking: (input: BookingInput) => request<Booking>("POST", `${b}/bookings`, input),
+        updateBooking: (id: string, input: Partial<Omit<BookingInput, "artistId" | "eventId">>) =>
+          request<Booking>("PATCH", `${b}/bookings/${e(id)}`, input),
+        deleteBooking: (id: string) => request<{ ok: true }>("DELETE", `${b}/bookings/${e(id)}`),
+      };
+    },
+
+    /** The books for one workspace (needs the FINANCE module and MANAGER role). */
+    finance: (workspaceId: string) => {
+      const b = `/workspaces/${e(workspaceId)}/finance`;
+      return {
+        overview: (range: { from?: string; to?: string } = {}) =>
+          request<FinanceOverview>("GET", `${b}/overview${q(range)}`),
+        event: (eventId: string) => request<EventFinance>("GET", `${b}/events/${e(eventId)}`),
+        budget: (eventId: string) => request<BudgetLine[]>("GET", `${b}/events/${e(eventId)}/budget`),
+        setBudget: (eventId: string, lines: BudgetLine[]) =>
+          request<BudgetLine[]>("PUT", `${b}/events/${e(eventId)}/budget`, { lines }),
+
+        entries: (filter: { eventId?: string; kind?: EntryKind; from?: string; to?: string; unpaid?: boolean } = {}) =>
+          request<FinanceEntry[]>(
+            "GET",
+            `${b}/entries${q({ ...filter, unpaid: filter.unpaid ? "true" : undefined })}`,
+          ),
+        createEntry: (input: FinanceEntryInput) => request<FinanceEntry>("POST", `${b}/entries`, input),
+        updateEntry: (id: string, input: Partial<FinanceEntryInput>) =>
+          request<FinanceEntry>("PATCH", `${b}/entries/${e(id)}`, input),
+        deleteEntry: (id: string) => request<{ ok: true }>("DELETE", `${b}/entries/${e(id)}`),
       };
     },
   };

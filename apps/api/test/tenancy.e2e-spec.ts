@@ -108,6 +108,7 @@ describe('Tenant isolation (e2e)', () => {
         name: 'Alice Co',
         role: 'DIRECTOR',
         modules: ['PRODUCTION'],
+        currency: 'GBP',
       },
     ]);
     const bobView = await http()

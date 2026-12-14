@@ -139,9 +139,14 @@ export function formatMoney(minor: number, currency = "GBP", locale?: string): s
   return f.format(minor / 100);
 }
 
-/** "12.5" → 1250. Returns null for anything that isn't a non-negative amount. */
+/**
+ * "12.5" → 1250, "1,200" → 120000, "12,50" → 1250. Returns null for anything
+ * that isn't a non-negative amount.
+ */
 export function parseMoney(input: string): number | null {
-  const s = input.trim().replace(/[^\d.,-]/g, "").replace(",", ".");
+  let s = input.trim().replace(/[^\d.,-]/g, "");
+  if (s.includes(".") || /^\d{1,3}(,\d{3})+$/.test(s)) s = s.replace(/,/g, "");
+  else s = s.replace(",", ".");
   if (!/^\d+(\.\d{0,2})?$/.test(s)) return null;
   return Math.round(Number(s) * 100);
 }

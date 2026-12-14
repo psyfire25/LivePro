@@ -14,7 +14,11 @@ onboarding and every module.
 | `/w/[workspaceId]` | Dashboard |
 | `/w/[workspaceId]/production` | Events → event (stages, tasks, run of show) → timeline |
 | `/w/[workspaceId]/staffing` | Roster, shifts, staffing requests |
-| `/w/[workspaceId]/talent`, `/finance` | Previews (not saved yet) |
+| `/w/[workspaceId]/talent` | Line-up by event: book, confirm and cancel (Manager+); fees hidden below Manager |
+| `/w/[workspaceId]/talent/artists` | Artist roster → artist page with riders, contacts and bookings |
+| `/w/[workspaceId]/finance` | Totals, every event's net and costs against budget, costs by category (Manager+) |
+| `/w/[workspaceId]/finance/entries` | Ledger: add costs and income, mark them paid, filter by event or unpaid |
+| `/w/[workspaceId]/finance/events/[eventId]` | One event: budget against actual, its entries, and the Traders till's takings |
 | `/w/[workspaceId]/traders` | Till (orders queue offline in the browser and sync when back online) |
 | `/w/[workspaceId]/traders/kitchen` | Kitchen display: new → preparing → ready, polls every 5 s |
 | `/w/[workspaceId]/traders/stock` | Stock levels, restock/waste/adjust (Lead+), add items (Manager+) |

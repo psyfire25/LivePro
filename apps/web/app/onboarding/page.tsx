@@ -14,6 +14,7 @@ export default function OnboardingPage() {
   const [modules, setModules] = useState<ModuleName[]>(["PRODUCTION", "STAFFING"]);
   const [error, setError] = useState<string>();
   const [saving, setSaving] = useState(false);
+  const [sampling, setSampling] = useState(false);
 
   const toggle = (m: ModuleName) =>
     setModules((cur) => (cur.includes(m) ? cur.filter((x) => x !== m) : [...cur, m]));
@@ -33,6 +34,18 @@ export default function OnboardingPage() {
     }
   }
 
+  async function trySample() {
+    setSampling(true);
+    setError(undefined);
+    try {
+      const ws = await api.workspaces.createSample();
+      router.push(`/w/${ws.id}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not create the sample workspace.");
+      setSampling(false);
+    }
+  }
+
   return (
     <main className="mx-auto max-w-2xl px-6 py-16">
       <PageHeader
@@ -40,6 +53,17 @@ export default function OnboardingPage() {
         subtitle="A workspace is your company or venue. You'll be its director, and can invite your team later."
       />
       <ErrorNote error={error} />
+      <section className="lp-card mb-8 flex flex-wrap items-center justify-between gap-3" aria-label="Sample data">
+        <div>
+          <div className="font-medium">Just looking?</div>
+          <p className="text-sm opacity-70">
+            Explore a sample events company: a festival with a booked line-up, budgets, shifts and a food stall&apos;s till.
+          </p>
+        </div>
+        <Button type="button" variant="outline" onClick={trySample} disabled={sampling || saving}>
+          {sampling ? "Setting it up…" : "Try it with sample data"}
+        </Button>
+      </section>
       <form onSubmit={submit} className="space-y-6">
         <Field label="Workspace name">
           <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Hoxton Live" autoFocus />

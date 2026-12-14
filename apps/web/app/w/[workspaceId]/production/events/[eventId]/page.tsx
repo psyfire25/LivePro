@@ -135,7 +135,11 @@ export default function EventPage() {
                     </td>
                     <td>{stageName(s.stageId)}</td>
                     <td className="text-right">
-                      {isManager && (
+                      {s.bookingId ? (
+                        ws.modules.includes("TALENT") && (
+                          <Link className="text-xs underline opacity-70" href={`/w/${ws.id}/talent`}>From Talent</Link>
+                        )
+                      ) : isManager && (
                         <button className="text-xs text-red-600 hover:underline" onClick={() => act(() => api.schedule.remove(e.id, s.id))}>
                           Remove
                         </button>

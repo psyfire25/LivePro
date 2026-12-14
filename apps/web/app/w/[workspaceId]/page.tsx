@@ -6,7 +6,7 @@ import { Empty, ErrorNote, Loading, PageHeader, Section } from "@/components/pag
 import { useWorkspace } from "@/components/workspace-context";
 import { useApi } from "@/lib/api";
 import { fmtDateTime, fmtRange, humanize } from "@/lib/format";
-import { MODULE_ROUTES } from "@/lib/modules";
+import { MODULE_ROUTES, visibleModules } from "@/lib/modules";
 import { useAsync } from "@/lib/use-async";
 
 export default function Dashboard() {
@@ -74,7 +74,7 @@ export default function Dashboard() {
 
       <Section title="Modules">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {MODULES.filter((m) => ws.modules.includes(m.key) && MODULE_ROUTES[m.key]).map((m) => (
+          {MODULES.filter((m) => visibleModules(ws.modules, ws.role).includes(m.key)).map((m) => (
             <Link key={m.key} href={`/w/${ws.id}/${MODULE_ROUTES[m.key]!.path}`} className="rounded-md border border-[var(--lp-border)] p-4 hover:bg-[var(--lp-nav-hover)]">
               <div className="text-xl">{MODULE_ROUTES[m.key]!.icon}</div>
               <div className="mt-1 font-medium">{m.label}</div>

@@ -17,3 +17,9 @@ export const fmtRange = (start: string, end: string) => `${fmtDateTime(start)} â
 export const localInputToIso = (value: string) => new Date(value).toISOString();
 
 export const humanize = (s: string) => s.charAt(0) + s.slice(1).toLowerCase().replace(/_/g, " ");
+
+/** ISO string â†’ value for <input type="datetime-local"> in local time. */
+export const isoToLocalInput = (iso: string) => {
+  const d = new Date(iso);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+};
