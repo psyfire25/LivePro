@@ -14,6 +14,7 @@ import { AuthModule } from './auth/auth.module';
 import { TradersModule } from './traders/traders.module';
 import { TalentModule } from './talent/talent.module';
 import { FinanceModule } from './finance/finance.module';
+import { SampleModule } from './sample/sample.module';
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { FinanceModule } from './finance/finance.module';
     TradersModule,
     TalentModule,
     FinanceModule,
+    SampleModule,
   ],
   controllers: [AppController, MeController],
   providers: [AppService],

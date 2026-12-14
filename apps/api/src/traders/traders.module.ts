@@ -8,5 +8,6 @@ import { TradersController } from './traders.controller';
 @Module({
   controllers: [TradersController],
   providers: [MenuService, StockService, OrdersService, ReportsService],
+  exports: [MenuService, StockService, OrdersService],
 })
 export class TradersModule {}

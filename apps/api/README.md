@@ -20,7 +20,7 @@ mobile apps both talk to it through `@livepro/core`.
 | Module | Routes |
 | --- | --- |
 | me | `GET /me` |
-| workspaces | list, get, create (with modules), membership, set member role |
+| workspaces | list, get, create (with modules), membership, set member role; `POST /workspaces/sample` builds a workspace full of sample data for the caller (one each; asking again returns it) |
 | events | list/get/create, scoped to a workspace |
 | stages, tasks, schedule | nested under `/events/:eventId` |
 | staffing | roster, shifts, staffing requests (create; managers approve or decline with `PATCH /staffing/requests/:id/status`) |

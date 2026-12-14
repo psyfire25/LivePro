@@ -115,6 +115,8 @@ export function createApiClient({ baseUrl, getToken, fetch: f = fetch }: ApiClie
       get: (id: string) => request<WorkspaceSummary>("GET", `/workspaces/${e(id)}`),
       create: (name: string, modules?: ModuleName[]) =>
         request<WorkspaceSummary>("POST", "/workspaces", { name, modules }),
+      /** A workspace full of sample data; asking again returns the same one. */
+      createSample: () => request<WorkspaceSummary>("POST", "/workspaces/sample"),
       myMembership: (id: string) =>
         request<WorkspaceMember>("GET", `/workspaces/${e(id)}/members/me`),
       setMember: (id: string, userId: string, role: WorkspaceRole) =>
