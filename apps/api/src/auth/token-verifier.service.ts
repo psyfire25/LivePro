@@ -81,4 +81,21 @@ export class TokenVerifierService {
     }
     this.provisioned.add(userId);
   }
+
+  /**
+   * Closes the person's sign-in at Clerk, after their data here is gone.
+   * Returns false when Clerk isn't configured with a secret key (nothing to do).
+   */
+  async deleteIdentity(userId: string): Promise<boolean> {
+    this.provisioned.delete(userId);
+    if (!this.secretKey) return false;
+    const clerk = createClerkClient({ secretKey: this.secretKey });
+    try {
+      await clerk.users.deleteUser(userId);
+    } catch (e) {
+      // Already gone counts as done, so a retry after a partial failure works.
+      if ((e as { status?: number }).status !== 404) throw e;
+    }
+    return true;
+  }
 }

@@ -29,6 +29,7 @@ import type {
 } from "./talent-finance";
 import type {
   CreatedInvite,
+  DeletionPlan,
   Event,
   EventDetail,
   EventInput,
@@ -113,6 +114,12 @@ export function createApiClient({ baseUrl, getToken, fetch: f = fetch }: ApiClie
 
   return {
     me: () => request<Me>("GET", "/me"),
+
+    account: {
+      deletionPlan: () => request<DeletionPlan>("GET", "/me/deletion"),
+      /** Deletes your data and your sign-in. Sign out locally afterwards. */
+      remove: () => request<void>("DELETE", "/me"),
+    },
 
     workspaces: {
       list: () => request<WorkspaceSummary[]>("GET", "/workspaces"),

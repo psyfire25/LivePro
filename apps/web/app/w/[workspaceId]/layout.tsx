@@ -77,7 +77,13 @@ function Shell({ children }: { children: ReactNode }) {
       titleSlot={switcher}
       onSearch={setQuery}
       linkComponent={Link}
-      rightSlot={<UserButton />}
+      rightSlot={
+        <UserButton>
+          <UserButton.MenuItems>
+            <UserButton.Link label="Account and data" labelIcon={<span aria-hidden>⚙️</span>} href="/account" />
+          </UserButton.MenuItems>
+        </UserButton>
+      }
     >
       {ws.error ? (
         <>

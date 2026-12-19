@@ -22,7 +22,12 @@ export default function WorkspacesPage() {
 
   return (
     <main className="mx-auto max-w-2xl px-6 py-16">
-      <PageHeader title="Your workspaces" actions={<Link href="/onboarding" className="text-sm underline">New workspace</Link>} />
+      <PageHeader title="Your workspaces" actions={
+          <>
+            <Link href="/onboarding" className="text-sm underline">New workspace</Link>
+            <Link href="/account" className="text-sm underline">Account</Link>
+          </>
+        } />
       <ErrorNote error={error} />
       {loading && <Loading />}
       <ul className="space-y-3">

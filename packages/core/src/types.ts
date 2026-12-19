@@ -13,6 +13,14 @@ export interface Me {
   name: string | null;
 }
 
+/** What deleting your account would do. */
+export interface DeletionPlan {
+  /** Workspaces only you are in: deleted with your account. */
+  deletes: { id: string; name: string }[];
+  /** Workspaces where you're the only director: hand over or delete them first. */
+  blockers: { id: string; name: string }[];
+}
+
 export interface WorkspaceSummary {
   id: string;
   name: string;

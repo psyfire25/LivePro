@@ -2,6 +2,7 @@ import { ScheduleModule } from './schedule/schedule.module';
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { MeController } from './me/me.controller';
+import { AccountService } from './me/account.service';
 import { AppService } from './app.service';
 import { PrismaModule } from '../prisma/prisma.module';
 import { EventsModule } from './events/events.module';
@@ -33,6 +34,6 @@ import { SampleModule } from './sample/sample.module';
     SampleModule,
   ],
   controllers: [AppController, MeController],
-  providers: [AppService],
+  providers: [AppService, AccountService],
 })
 export class AppModule {}
