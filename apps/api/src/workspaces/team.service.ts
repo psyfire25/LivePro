@@ -60,12 +60,17 @@ export class TeamService {
       select: { id: true, name: true, email: true },
     });
     const byId = new Map(users.map((u) => [u.id, u]));
+    // Placeholder addresses (no Clerk profile was found) are not worth showing.
+    const email = (id: string) => {
+      const e = byId.get(id)?.email;
+      return e && !e.endsWith('@users.invalid') ? e : null;
+    };
     return rows.map((r) => ({
       userId: r.userId,
       role: r.role,
       joinedAt: r.createdAt,
       name: byId.get(r.userId)?.name ?? null,
-      email: byId.get(r.userId)?.email ?? null,
+      email: email(r.userId),
     }));
   }
 
