@@ -5,9 +5,27 @@ import { hasMinRole } from "@livepro/core";
 import { createContext, useContext, type ReactNode } from "react";
 
 const WorkspaceContext = createContext<WorkspaceSummary | null>(null);
+const RefreshContext = createContext<() => Promise<void>>(async () => {});
 
-export function WorkspaceProvider({ value, children }: { value: WorkspaceSummary; children: ReactNode }) {
-  return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;
+export function WorkspaceProvider({
+  value,
+  refresh,
+  children,
+}: {
+  value: WorkspaceSummary;
+  refresh?: () => Promise<void>;
+  children: ReactNode;
+}) {
+  return (
+    <WorkspaceContext.Provider value={value}>
+      <RefreshContext.Provider value={refresh ?? (async () => {})}>{children}</RefreshContext.Provider>
+    </WorkspaceContext.Provider>
+  );
+}
+
+/** Reloads the workspace (name, modules, role) after a settings change. */
+export function useRefreshWorkspace() {
+  return useContext(RefreshContext);
 }
 
 export function useWorkspace(): WorkspaceSummary {

@@ -29,6 +29,37 @@ export interface WorkspaceMember {
   role: WorkspaceRole;
 }
 
+/** A row on the Team page. */
+export interface TeamMember {
+  userId: string;
+  role: WorkspaceRole;
+  name: string | null;
+  email: string | null;
+  joinedAt: string;
+}
+
+export interface Invite {
+  id: string;
+  role: WorkspaceRole;
+  label: string | null;
+  expiresAt: string;
+  createdAt?: string;
+}
+
+/** Returned once, when an invite is made: the token is not stored. */
+export interface CreatedInvite extends Invite {
+  token: string;
+}
+
+export interface InvitePreview {
+  workspace: { id: string; name: string };
+  role: WorkspaceRole;
+  invitedBy: string | null;
+  expiresAt: string;
+  /** open: can join; member: already in; used/expired: ask for a new link. */
+  status: "open" | "member" | "used" | "expired";
+}
+
 export interface Event {
   id: string;
   workspaceId: string;

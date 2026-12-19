@@ -2,6 +2,7 @@ import { Test } from '@nestjs/testing';
 import { ForbiddenException } from '@nestjs/common';
 import { WorkspacesController } from './workspaces.controller';
 import { WorkspacesService } from './workspaces.service';
+import { TeamService } from './team.service';
 import {
   accessProvider,
   alice,
@@ -20,13 +21,16 @@ describe('WorkspacesController', () => {
     create: jest.fn(),
   };
 
+  const team = { setRole: jest.fn() };
+
   beforeEach(async () => {
-    jest.clearAllMocks();
+    jest.resetAllMocks();
     access = mockAccess();
     const module = await Test.createTestingModule({
       controllers: [WorkspacesController],
       providers: [
         { provide: WorkspacesService, useValue: svc },
+        { provide: TeamService, useValue: team },
         accessProvider(access),
       ],
     }).compile();
@@ -64,6 +68,22 @@ describe('WorkspacesController', () => {
       role: 'STAFF',
     });
     expect(svc.upsertMember).toHaveBeenCalledWith('ws1', 'user_bob', 'STAFF');
+  });
+
+  it('sends role changes for existing members through the team rules', async () => {
+    access.assertWorkspace.mockResolvedValue('MANAGER');
+    svc.getMembership.mockResolvedValue({ role: 'DIRECTOR' });
+    await controller.upsert(alice, 'ws1', {
+      userId: 'user_bob',
+      role: 'STAFF',
+    });
+    expect(team.setRole).toHaveBeenCalledWith(
+      'ws1',
+      'MANAGER',
+      'user_bob',
+      'STAFF',
+    );
+    expect(svc.upsertMember).not.toHaveBeenCalled();
   });
 
   it('404s a workspace the caller is not in', async () => {

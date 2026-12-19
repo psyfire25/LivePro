@@ -28,9 +28,12 @@ import type {
   FinanceOverview,
 } from "./talent-finance";
 import type {
+  CreatedInvite,
   Event,
   EventDetail,
   EventInput,
+  Invite,
+  InvitePreview,
   Me,
   ModuleName,
   Notification,
@@ -46,6 +49,7 @@ import type {
   Task,
   TaskInput,
   TaskStatus,
+  TeamMember,
   WorkspaceMember,
   WorkspaceRole,
   WorkspaceSummary,
@@ -121,6 +125,29 @@ export function createApiClient({ baseUrl, getToken, fetch: f = fetch }: ApiClie
         request<WorkspaceMember>("GET", `/workspaces/${e(id)}/members/me`),
       setMember: (id: string, userId: string, role: WorkspaceRole) =>
         request<WorkspaceMember>("POST", `/workspaces/${e(id)}/members`, { userId, role }),
+      update: (id: string, input: { name?: string; currency?: string }) =>
+        request<WorkspaceSummary>("PATCH", `/workspaces/${e(id)}`, input),
+      setModules: (id: string, modules: ModuleName[]) =>
+        request<WorkspaceSummary>("PUT", `/workspaces/${e(id)}/modules`, { modules }),
+      remove: (id: string) => request<void>("DELETE", `/workspaces/${e(id)}`),
+    },
+
+    team: {
+      members: (workspaceId: string) =>
+        request<TeamMember[]>("GET", `/workspaces/${e(workspaceId)}/members`),
+      setRole: (workspaceId: string, userId: string, role: WorkspaceRole) =>
+        request<WorkspaceMember>("PATCH", `/workspaces/${e(workspaceId)}/members/${e(userId)}`, { role }),
+      /** Remove someone, or pass "me" to leave. */
+      remove: (workspaceId: string, userId: string) =>
+        request<void>("DELETE", `/workspaces/${e(workspaceId)}/members/${e(userId)}`),
+      invites: (workspaceId: string) => request<Invite[]>("GET", `/workspaces/${e(workspaceId)}/invites`),
+      invite: (workspaceId: string, role: WorkspaceRole, label?: string | null) =>
+        request<CreatedInvite>("POST", `/workspaces/${e(workspaceId)}/invites`, { role, label }),
+      revokeInvite: (workspaceId: string, id: string) =>
+        request<void>("DELETE", `/workspaces/${e(workspaceId)}/invites/${e(id)}`),
+      previewInvite: (token: string) => request<InvitePreview>("GET", `/invites/${e(token)}`),
+      acceptInvite: (token: string) =>
+        request<{ workspaceId: string; role: WorkspaceRole }>("POST", `/invites/${e(token)}/accept`),
     },
 
     events: {

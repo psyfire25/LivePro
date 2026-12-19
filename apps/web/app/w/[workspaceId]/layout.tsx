@@ -1,6 +1,7 @@
 "use client";
 
 import { UserButton } from "@clerk/nextjs";
+import { hasMinRole } from "@livepro/core";
 import { AdminShell, type NavItem } from "@repo/ui";
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
@@ -40,7 +41,18 @@ function Shell({ children }: { children: ReactNode }) {
       const href = `${base}/${r.path}`;
       return [{ href, label: humanize(m), icon: r.icon, active: pathname.startsWith(href) }];
     }),
+    ...(ws.data
+      ? [
+          { href: `${base}/team`, label: "Team", icon: "🧑‍🤝‍🧑", active: pathname.startsWith(`${base}/team`) },
+          ...(hasMinRole(ws.data.role, "MANAGER")
+            ? [{ href: `${base}/settings`, label: "Settings", icon: "⚙️", active: pathname.startsWith(`${base}/settings`) }]
+            : []),
+        ]
+      : []),
   ];
+  const refresh = async () => {
+    await Promise.all([ws.reload(), all.reload()]);
+  };
 
   const switcher = (
     <select
@@ -77,7 +89,7 @@ function Shell({ children }: { children: ReactNode }) {
       ) : !ws.data ? (
         <Loading />
       ) : (
-        <WorkspaceProvider value={ws.data}>{children}</WorkspaceProvider>
+        <WorkspaceProvider value={ws.data} refresh={refresh}>{children}</WorkspaceProvider>
       )}
     </AdminShell>
   );
