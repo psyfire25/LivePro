@@ -14,8 +14,8 @@ import { useAsync } from "@/lib/use-async";
 const ROLES: WorkspaceRole[] = ["STAFF", "LEAD", "MANAGER", "DIRECTOR"];
 const ROLE_HELP: Record<WorkspaceRole, string> = {
   STAFF: "Sees the work and their own shifts",
-  LEAD: "Runs tasks, the run of show and staffing requests",
-  MANAGER: "Edits events, shifts, talent and finance; invites staff and leads",
+  LEAD: "Runs tasks and staffing requests",
+  MANAGER: "Edits events, the run of show, shifts, talent and finance; invites staff and leads",
   DIRECTOR: "Everything, including settings and who's a manager",
 };
 

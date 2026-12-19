@@ -1,6 +1,6 @@
 "use client";
 
-import { useClerk } from "@clerk/nextjs";
+import { UserButton, useClerk } from "@clerk/nextjs";
 import { Button, Input } from "@repo/ui";
 import Link from "next/link";
 import { useState } from "react";
@@ -37,9 +37,12 @@ export default function AccountPage() {
       <PageHeader
         title="Your account"
         actions={
-          <Link href="/workspaces" className="text-sm underline">
-            Your workspaces
-          </Link>
+          <div className="flex items-center gap-4">
+            <Link href="/workspaces" className="text-sm underline">
+              Your workspaces
+            </Link>
+            <UserButton />
+          </div>
         }
       />
       <ErrorNote error={me.error ?? plan.error} />
@@ -54,7 +57,7 @@ export default function AccountPage() {
             <dd>{me.data.email.endsWith("@users.invalid") ? "–" : me.data.email}</dd>
           </dl>
         )}
-        <p className="mt-3 text-xs opacity-60">Change your name, email or password from the account menu (your picture, top right).</p>
+        <p className="mt-3 text-xs opacity-60">Change your name, email or password from the account menu: your picture, top right.</p>
       </Section>
 
       <section className="lp-card mb-6 border-red-300 dark:border-red-900" aria-label="Delete account">
