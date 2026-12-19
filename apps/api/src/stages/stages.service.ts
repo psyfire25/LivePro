@@ -1,6 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
-import { CreateStageDto } from './dto/create-stage.dto';
+import { CreateStageDto, UpdateStageDto } from './dto/create-stage.dto';
 
 @Injectable()
 export class StagesService {
@@ -21,5 +21,23 @@ export class StagesService {
         notes: dto.notes,
       },
     });
+  }
+
+  async update(eventId: string, id: string, dto: UpdateStageDto) {
+    await this.find(eventId, id);
+    return this.prisma.stage.update({ where: { id }, data: dto });
+  }
+
+  /** Tasks, sets and bookings on the stage stay on the event, with no stage. */
+  async remove(eventId: string, id: string) {
+    await this.find(eventId, id);
+    await this.prisma.stage.delete({ where: { id } });
+    return { ok: true };
+  }
+
+  private async find(eventId: string, id: string) {
+    const s = await this.prisma.stage.findFirst({ where: { id, eventId } });
+    if (!s) throw new NotFoundException('Stage not found');
+    return s;
   }
 }

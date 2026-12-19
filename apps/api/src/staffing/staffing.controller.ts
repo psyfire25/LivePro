@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   ForbiddenException,
   Get,
   NotFoundException,
@@ -11,7 +12,7 @@ import {
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { StaffingService } from './staffing.service';
-import { CreateShiftDto } from './dto/create-shift.dto';
+import { CreateShiftDto, UpdateShiftDto } from './dto/create-shift.dto';
 import { CreateStaffingRequestDto } from './dto/create-staffing-request.dto';
 import { UpdateStaffingRequestStatusDto } from './dto/update-staffing-request-status.dto';
 import { AccessService } from '../auth/access.service';
@@ -103,5 +104,49 @@ export class StaffingController {
     if (!req) throw new NotFoundException();
     await this.access.assertEvent(user.id, req.eventId, 'MANAGER');
     return this.staffingService.setRequestStatus(id, dto.status);
+  }
+
+  @Patch('shifts/:id')
+  async updateShift(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body() dto: UpdateShiftDto,
+  ) {
+    const shift = await this.canChangeShift(user.id, id);
+    if (
+      (dto.userId !== undefined && dto.userId !== shift.userId) ||
+      (dto.eventId !== undefined && dto.eventId !== shift.eventId)
+    ) {
+      throw new ForbiddenException(
+        "A shift's person and event can't change; add a new shift instead",
+      );
+    }
+    return this.staffingService.updateShift(id, dto);
+  }
+
+  @Delete('shifts/:id')
+  async deleteShift(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    await this.canChangeShift(user.id, id);
+    return this.staffingService.deleteShift(id);
+  }
+
+  @Delete('requests/:id')
+  async deleteRequest(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    const req = await this.staffingService.findRequest(id);
+    if (!req) throw new NotFoundException();
+    await this.access.assertEvent(user.id, req.eventId, 'LEAD');
+    return this.staffingService.deleteRequest(id);
+  }
+
+  /** Managers change shifts at their events; anyone changes their own shift that isn't at an event. */
+  private async canChangeShift(userId: string, id: string) {
+    const shift = await this.staffingService.findShift(id);
+    if (!shift) throw new NotFoundException('Shift not found');
+    if (shift.eventId) {
+      await this.access.assertEvent(userId, shift.eventId, 'MANAGER');
+    } else if (shift.userId !== userId) {
+      throw new NotFoundException('Shift not found');
+    }
+    return shift;
   }
 }

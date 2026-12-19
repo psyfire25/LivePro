@@ -26,7 +26,7 @@ export class ScheduleService {
         kind: dto.kind,
         startAt: new Date(dto.startAt),
         endAt: new Date(dto.endAt),
-        stageId: dto.stageId,
+        stageId: dto.stageId ?? undefined,
         notes: dto.notes,
         artist: dto.artist,
       },
@@ -39,13 +39,14 @@ export class ScheduleService {
     });
     if (!existing) throw new NotFoundException('Schedule item not found');
     fromTalent(existing.bookingId);
+    const startAt = dto.startAt ? new Date(dto.startAt) : existing.startAt;
+    const endAt = dto.endAt ? new Date(dto.endAt) : existing.endAt;
+    if (endAt <= startAt) {
+      throw new BadRequestException('It must end after it starts');
+    }
     return this.prisma.scheduleItem.update({
       where: { id },
-      data: {
-        ...dto,
-        startAt: dto.startAt ? new Date(dto.startAt) : undefined,
-        endAt: dto.endAt ? new Date(dto.endAt) : undefined,
-      },
+      data: { ...dto, startAt, endAt },
     });
   }
 

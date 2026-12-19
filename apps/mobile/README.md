@@ -42,8 +42,14 @@ pnpm -F mobile test
 pnpm -F mobile export   # full Metro bundle for Android and iOS
 ```
 
+## Account
+
+The Account screen (top right on the workspace list) has Sign out and Delete
+my account, which both app stores require.
+
 ## Next
 
+- Accept invite links in the app (today people join on the web, then sign in).
 - Push notifications for new shifts (expo-notifications + an API endpoint to
   store device tokens).
 - EAS Build/Submit config when you are ready for TestFlight and Play testing.

@@ -66,7 +66,9 @@ and builds both Docker images.
 
 ## Deploying
 
-- **API**: `dockerfile.api`. It runs `prisma migrate deploy` before starting.
+- **API**: on Vercel, production builds run `prisma migrate deploy` first
+  (`apps/api/scripts/vercel-build.mjs`; previews skip it). Or `dockerfile.api`,
+  which runs it before starting.
   It needs `DATABASE_URL`, `CLERK_SECRET_KEY` and `CORS_ORIGINS`, the web
   app's origin(s). `fly.toml` is set up for Fly.io.
 - **Web**: `dockerfile.web` (Next standalone output), or any Next.js host such as

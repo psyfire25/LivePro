@@ -1,7 +1,15 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+} from '@nestjs/common';
 import { ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { StagesService } from './stages.service';
-import { CreateStageDto } from './dto/create-stage.dto';
+import { CreateStageDto, UpdateStageDto } from './dto/create-stage.dto';
 import { StageEntity } from '../events/entities/event.entity';
 import { AccessService } from '../auth/access.service';
 import { CurrentUser, type AuthUser } from '../auth/current-user.decorator';
@@ -30,5 +38,27 @@ export class StagesController {
   ) {
     await this.access.assertEvent(user.id, eventId, 'MANAGER');
     return this.svc.create(eventId, dto);
+  }
+
+  @Patch(':id')
+  @ApiOkResponse({ type: StageEntity })
+  async update(
+    @CurrentUser() user: AuthUser,
+    @Param('eventId') eventId: string,
+    @Param('id') id: string,
+    @Body() dto: UpdateStageDto,
+  ) {
+    await this.access.assertEvent(user.id, eventId, 'MANAGER');
+    return this.svc.update(eventId, id, dto);
+  }
+
+  @Delete(':id')
+  async remove(
+    @CurrentUser() user: AuthUser,
+    @Param('eventId') eventId: string,
+    @Param('id') id: string,
+  ) {
+    await this.access.assertEvent(user.id, eventId, 'MANAGER');
+    return this.svc.remove(eventId, id);
   }
 }

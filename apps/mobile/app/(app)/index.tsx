@@ -1,4 +1,3 @@
-import { useAuth } from "@clerk/expo";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, Text } from "react-native";
@@ -10,7 +9,6 @@ import { Button, Card, Empty, ErrorText, Loading, Screen, Section, T, useTheme }
 export default function Workspaces() {
   const api = useApi();
   const router = useRouter();
-  const { signOut } = useAuth();
   const t = useTheme();
   const ws = useAsync(() => api.workspaces.list(), [api]);
   const [sampling, setSampling] = useState(false);
@@ -36,8 +34,8 @@ export default function Workspaces() {
         options={{
           title: "Workspaces",
           headerRight: () => (
-            <Pressable onPress={() => signOut()} accessibilityRole="button">
-              <Text style={{ color: t.accent }}>Sign out</Text>
+            <Pressable onPress={() => router.push("/account")} accessibilityRole="button">
+              <Text style={{ color: t.accent }}>Account</Text>
             </Pressable>
           ),
         }}

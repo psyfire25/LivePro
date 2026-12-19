@@ -15,6 +15,8 @@ import { PrismaService } from '../prisma/prisma.service';
 export async function createTestApp(): Promise<{
   app: INestApplication;
   prisma: PrismaService;
+  /** Ids whose Clerk sign-in the app asked to delete. */
+  deletedIdentities: string[];
 }> {
   // Assigned once the module is built; the fake verifier below closes over it.
   // eslint-disable-next-line prefer-const
@@ -29,6 +31,11 @@ export async function createTestApp(): Promise<{
       });
       return token;
     },
+    deleted: [] as string[],
+    async deleteIdentity(userId: string) {
+      fakeVerifier.deleted.push(userId);
+      return true;
+    },
   };
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(TokenVerifierService)
@@ -38,7 +45,7 @@ export async function createTestApp(): Promise<{
   const app = moduleRef.createNestApplication();
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
   await app.init();
-  return { app, prisma };
+  return { app, prisma, deletedIdentities: fakeVerifier.deleted };
 }
 
 export const as = (userId: string) => ({ Authorization: `Bearer ${userId}` });

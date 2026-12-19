@@ -11,13 +11,17 @@ onboarding and every module.
 | `/sign-in`, `/sign-up` | Clerk (public) |
 | `/workspaces` | Pick a workspace; new users go to onboarding, people with one workspace go straight in |
 | `/onboarding` | Name a workspace and choose its modules |
+| `/invite/[token]` | Join a workspace from an invite link (signs in first) |
+| `/account` | Your profile and Delete my account |
 | `/w/[workspaceId]` | Dashboard |
-| `/w/[workspaceId]/production` | Events → event (stages, tasks, run of show) → timeline |
-| `/w/[workspaceId]/staffing` | Roster, shifts, staffing requests |
+| `/w/[workspaceId]/production` | Events → event (stages, tasks, run of show; edit and delete by role) → timeline |
+| `/w/[workspaceId]/staffing` | Roster, shifts (managers edit and delete), staffing requests (leads withdraw) |
+| `/w/[workspaceId]/team` | Members, roles, invite links, leave the workspace |
+| `/w/[workspaceId]/settings` | Name and currency (Manager+), modules and delete workspace (Director) |
 | `/w/[workspaceId]/talent` | Line-up by event: book, confirm and cancel (Manager+); fees hidden below Manager |
 | `/w/[workspaceId]/talent/artists` | Artist roster → artist page with riders, contacts and bookings |
 | `/w/[workspaceId]/finance` | Totals, every event's net and costs against budget, costs by category (Manager+) |
-| `/w/[workspaceId]/finance/entries` | Ledger: add costs and income, mark them paid, filter by event or unpaid |
+| `/w/[workspaceId]/finance/entries` | Ledger: add costs and income, mark them paid, filter by event or unpaid, export CSV |
 | `/w/[workspaceId]/finance/events/[eventId]` | One event: budget against actual, its entries, and the Traders till's takings |
 | `/w/[workspaceId]/traders` | Till (orders queue offline in the browser and sync when back online) |
 | `/w/[workspaceId]/traders/kitchen` | Kitchen display: new → preparing → ready, polls every 5 s |
@@ -26,7 +30,7 @@ onboarding and every module.
 | `/w/[workspaceId]/traders/reports` | Takings, payment mix, top sellers and an hourly/daily chart (Manager+) |
 
 `proxy.ts` requires a session for everything except `/`, `/sign-in` and
-`/sign-up`. The nav only shows the workspace's modules, and buttons are hidden
+`/sign-up` (an invite link sends people through sign-in and back). The nav only shows the workspace's modules, and buttons are hidden
 below the role the API demands. The API still enforces every check.
 
 ## Code layout

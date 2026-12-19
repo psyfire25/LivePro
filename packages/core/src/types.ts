@@ -13,6 +13,14 @@ export interface Me {
   name: string | null;
 }
 
+/** What deleting your account would do. */
+export interface DeletionPlan {
+  /** Workspaces only you are in: deleted with your account. */
+  deletes: { id: string; name: string }[];
+  /** Workspaces where you're the only director: hand over or delete them first. */
+  blockers: { id: string; name: string }[];
+}
+
 export interface WorkspaceSummary {
   id: string;
   name: string;
@@ -27,6 +35,37 @@ export interface WorkspaceMember {
   workspaceId: string;
   userId: string;
   role: WorkspaceRole;
+}
+
+/** A row on the Team page. */
+export interface TeamMember {
+  userId: string;
+  role: WorkspaceRole;
+  name: string | null;
+  email: string | null;
+  joinedAt: string;
+}
+
+export interface Invite {
+  id: string;
+  role: WorkspaceRole;
+  label: string | null;
+  expiresAt: string;
+  createdAt?: string;
+}
+
+/** Returned once, when an invite is made: the token is not stored. */
+export interface CreatedInvite extends Invite {
+  token: string;
+}
+
+export interface InvitePreview {
+  workspace: { id: string; name: string };
+  role: WorkspaceRole;
+  invitedBy: string | null;
+  expiresAt: string;
+  /** open: can join; member: already in; used/expired: ask for a new link. */
+  status: "open" | "member" | "used" | "expired";
 }
 
 export interface Event {
@@ -131,22 +170,22 @@ export interface EventInput {
   type: EventType;
   startAt: string;
   endAt: string;
-  location?: string;
+  location?: string | null;
   workspaceId?: string;
 }
 export interface TaskInput {
   title: string;
-  description?: string;
+  description?: string | null;
   priority?: TaskPriority;
-  dueAt?: string;
-  stageId?: string;
+  dueAt?: string | null;
+  stageId?: string | null;
 }
 export interface ScheduleItemInput {
   title: string;
   kind: ScheduleKind;
   startAt: string;
   endAt: string;
-  stageId?: string;
+  stageId?: string | null;
   notes?: string;
   artist?: string;
 }
@@ -156,7 +195,7 @@ export interface ShiftInput {
   startAt: string;
   endAt: string;
   role: string;
-  notes?: string;
+  notes?: string | null;
 }
 export interface StaffingRequestInput {
   eventId: string;

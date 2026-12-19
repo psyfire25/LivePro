@@ -215,6 +215,26 @@ model Workspace {
   artists       Artist[]
   bookings      Booking[]
   financeEntries FinanceEntry[]
+  invitations   Invitation[]
+}
+
+/// A single-use join link. Only a SHA-256 of the token is stored; the link is
+/// shown once, when the invitation is made.
+model Invitation {
+  id           String        @id @default(cuid())
+  workspaceId  String
+  workspace    Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  role         WorkspaceRole @default(STAFF)
+  /// Who it is for, as a reminder for the team. Not checked on accept.
+  label        String?
+  tokenHash    String        @unique
+  createdById  String?
+  expiresAt    DateTime
+  acceptedAt   DateTime?
+  acceptedById String?
+  createdAt    DateTime      @default(now())
+
+  @@index([workspaceId])
 }
 
 enum WorkspaceRole {

@@ -16,7 +16,10 @@ export class CreateScheduleItemDto {
   kind!: ScheduleKind;
   @ApiProperty() @IsDateString() startAt!: string;
   @ApiProperty() @IsDateString() endAt!: string;
-  @ApiProperty({ required: false }) @IsOptional() @IsString() stageId?: string;
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  stageId?: string | null;
   @ApiProperty({ required: false }) @IsOptional() @IsString() notes?: string;
   @ApiProperty({ required: false }) @IsOptional() @IsString() artist?: string;
 }

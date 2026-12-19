@@ -101,4 +101,49 @@ export class WorkspacesService {
       currency: ws.currency,
     };
   }
+
+  async update(
+    workspaceId: string,
+    userId: string,
+    dto: { name?: string; currency?: string },
+  ): Promise<WorkspaceSummary> {
+    await this.prisma.workspace.update({
+      where: { id: workspaceId },
+      data: { name: dto.name?.trim(), currency: dto.currency },
+    });
+    return (await this.summary(workspaceId, userId))!;
+  }
+
+  /**
+   * Switch modules on and off. Switching one off keeps its data, so turning
+   * it back on brings everything back.
+   */
+  async setModules(
+    workspaceId: string,
+    userId: string,
+    modules: ModuleName[],
+  ): Promise<WorkspaceSummary> {
+    await this.prisma.$transaction([
+      this.prisma.moduleEntitlement.updateMany({
+        where: { workspaceId, module: { notIn: modules } },
+        data: { status: 'canceled' },
+      }),
+      ...modules.map((module) =>
+        this.prisma.moduleEntitlement.upsert({
+          where: { workspaceId_module: { workspaceId, module } },
+          update: { status: 'active' },
+          create: { workspaceId, module },
+        }),
+      ),
+    ]);
+    return (await this.summary(workspaceId, userId))!;
+  }
+
+  /** Deletes the workspace and everything in it, including its event shifts. */
+  async remove(workspaceId: string) {
+    await this.prisma.$transaction([
+      this.prisma.shift.deleteMany({ where: { event: { workspaceId } } }),
+      this.prisma.workspace.delete({ where: { id: workspaceId } }),
+    ]);
+  }
 }

@@ -1,7 +1,15 @@
-import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+} from '@nestjs/common';
 import { ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { TasksService } from './tasks.service';
-import { CreateTaskDto } from './dto/create-task.dto';
+import { CreateTaskDto, UpdateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskStatusDto } from './dto/update-task-status.dto';
 import { TaskEntity } from '../events/entities/event.entity';
 import { AccessService } from '../auth/access.service';
@@ -44,5 +52,28 @@ export class TasksController {
   ) {
     await this.access.assertEvent(user.id, eventId);
     return this.svc.updateStatus(eventId, taskId, dto);
+  }
+
+  @Patch(':taskId')
+  @ApiOkResponse({ type: TaskEntity })
+  async update(
+    @CurrentUser() user: AuthUser,
+    @Param('eventId') eventId: string,
+    @Param('taskId') taskId: string,
+    @Body() dto: UpdateTaskDto,
+  ) {
+    await this.access.assertEvent(user.id, eventId, 'LEAD');
+    await this.access.assertStageInEvent(eventId, dto.stageId);
+    return this.svc.update(eventId, taskId, dto);
+  }
+
+  @Delete(':taskId')
+  async remove(
+    @CurrentUser() user: AuthUser,
+    @Param('eventId') eventId: string,
+    @Param('taskId') taskId: string,
+  ) {
+    await this.access.assertEvent(user.id, eventId, 'LEAD');
+    return this.svc.remove(eventId, taskId);
   }
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import type { EntryKind, FinanceEntry } from "@livepro/core";
+import { entriesToCsv, type EntryKind, type FinanceEntry } from "@livepro/core";
 import { Button } from "@repo/ui";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -61,7 +61,18 @@ function Ledger() {
       <PageHeader
         title="Ledger"
         subtitle="Every cost and every payment in. Mark things paid as the money moves."
-        actions={!adding && <Button onClick={() => setAdding(true)}>Add entry</Button>}
+        actions={
+          <>
+            <Button
+              variant="outline"
+              disabled={rows.length === 0}
+              onClick={() => downloadCsv(entriesToCsv(rows, ws.currency), `${ws.name} ledger ${new Date().toISOString().slice(0, 10)}.csv`)}
+            >
+              Export CSV
+            </Button>
+            {!adding && <Button onClick={() => setAdding(true)}>Add entry</Button>}
+          </>
+        }
       />
       <ErrorNote error={error} />
       {adding && events.data && (
@@ -184,4 +195,16 @@ function Row({
       </td>
     </tr>
   );
+}
+
+/** Saves text as a file; the BOM makes Excel read it as UTF-8. */
+function downloadCsv(csv: string, filename: string) {
+  const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename.replace(/[\\/:*?"<>|]/g, "-");
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

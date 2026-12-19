@@ -28,9 +28,13 @@ import type {
   FinanceOverview,
 } from "./talent-finance";
 import type {
+  CreatedInvite,
+  DeletionPlan,
   Event,
   EventDetail,
   EventInput,
+  Invite,
+  InvitePreview,
   Me,
   ModuleName,
   Notification,
@@ -46,6 +50,7 @@ import type {
   Task,
   TaskInput,
   TaskStatus,
+  TeamMember,
   WorkspaceMember,
   WorkspaceRole,
   WorkspaceSummary,
@@ -110,6 +115,12 @@ export function createApiClient({ baseUrl, getToken, fetch: f = fetch }: ApiClie
   return {
     me: () => request<Me>("GET", "/me"),
 
+    account: {
+      deletionPlan: () => request<DeletionPlan>("GET", "/me/deletion"),
+      /** Deletes your data and your sign-in. Sign out locally afterwards. */
+      remove: () => request<void>("DELETE", "/me"),
+    },
+
     workspaces: {
       list: () => request<WorkspaceSummary[]>("GET", "/workspaces"),
       get: (id: string) => request<WorkspaceSummary>("GET", `/workspaces/${e(id)}`),
@@ -121,18 +132,49 @@ export function createApiClient({ baseUrl, getToken, fetch: f = fetch }: ApiClie
         request<WorkspaceMember>("GET", `/workspaces/${e(id)}/members/me`),
       setMember: (id: string, userId: string, role: WorkspaceRole) =>
         request<WorkspaceMember>("POST", `/workspaces/${e(id)}/members`, { userId, role }),
+      update: (id: string, input: { name?: string; currency?: string }) =>
+        request<WorkspaceSummary>("PATCH", `/workspaces/${e(id)}`, input),
+      setModules: (id: string, modules: ModuleName[]) =>
+        request<WorkspaceSummary>("PUT", `/workspaces/${e(id)}/modules`, { modules }),
+      remove: (id: string) => request<void>("DELETE", `/workspaces/${e(id)}`),
+    },
+
+    team: {
+      members: (workspaceId: string) =>
+        request<TeamMember[]>("GET", `/workspaces/${e(workspaceId)}/members`),
+      setRole: (workspaceId: string, userId: string, role: WorkspaceRole) =>
+        request<WorkspaceMember>("PATCH", `/workspaces/${e(workspaceId)}/members/${e(userId)}`, { role }),
+      /** Remove someone, or pass "me" to leave. */
+      remove: (workspaceId: string, userId: string) =>
+        request<void>("DELETE", `/workspaces/${e(workspaceId)}/members/${e(userId)}`),
+      invites: (workspaceId: string) => request<Invite[]>("GET", `/workspaces/${e(workspaceId)}/invites`),
+      invite: (workspaceId: string, role: WorkspaceRole, label?: string | null) =>
+        request<CreatedInvite>("POST", `/workspaces/${e(workspaceId)}/invites`, { role, label }),
+      revokeInvite: (workspaceId: string, id: string) =>
+        request<void>("DELETE", `/workspaces/${e(workspaceId)}/invites/${e(id)}`),
+      previewInvite: (token: string) => request<InvitePreview>("GET", `/invites/${e(token)}`),
+      acceptInvite: (token: string) =>
+        request<{ workspaceId: string; role: WorkspaceRole }>("POST", `/invites/${e(token)}/accept`),
     },
 
     events: {
       list: (workspaceId?: string) => request<Event[]>("GET", `/events${q({ workspaceId })}`),
       get: (id: string) => request<EventDetail>("GET", `/events/${e(id)}`),
       create: (input: EventInput) => request<Event>("POST", "/events", input),
+      update: (id: string, input: Partial<Omit<EventInput, "workspaceId">>) =>
+        request<Event>("PATCH", `/events/${e(id)}`, input),
+      /** Directors only: removes everything planned for the event. */
+      remove: (id: string) => request<{ ok: true }>("DELETE", `/events/${e(id)}`),
     },
 
     stages: {
       list: (eventId: string) => request<Stage[]>("GET", `/events/${e(eventId)}/stages`),
       create: (eventId: string, name: string, notes?: string) =>
         request<Stage>("POST", `/events/${e(eventId)}/stages`, { name, notes }),
+      update: (eventId: string, id: string, input: { name?: string; notes?: string | null }) =>
+        request<Stage>("PATCH", `/events/${e(eventId)}/stages/${e(id)}`, input),
+      remove: (eventId: string, id: string) =>
+        request<{ ok: true }>("DELETE", `/events/${e(eventId)}/stages/${e(id)}`),
     },
 
     tasks: {
@@ -141,6 +183,10 @@ export function createApiClient({ baseUrl, getToken, fetch: f = fetch }: ApiClie
         request<Task>("POST", `/events/${e(eventId)}/tasks`, input),
       setStatus: (eventId: string, taskId: string, status: TaskStatus) =>
         request<Task>("PATCH", `/events/${e(eventId)}/tasks/${e(taskId)}/status`, { status }),
+      update: (eventId: string, taskId: string, input: Partial<TaskInput>) =>
+        request<Task>("PATCH", `/events/${e(eventId)}/tasks/${e(taskId)}`, input),
+      remove: (eventId: string, taskId: string) =>
+        request<{ ok: true }>("DELETE", `/events/${e(eventId)}/tasks/${e(taskId)}`),
     },
 
     schedule: {
@@ -160,12 +206,16 @@ export function createApiClient({ baseUrl, getToken, fetch: f = fetch }: ApiClie
         request<Shift[]>("GET", `/staffing/shifts${q(filter)}`),
       myShifts: () => request<Shift[]>("GET", `/staffing/shifts?userId=me`),
       createShift: (input: ShiftInput) => request<Shift>("POST", "/staffing/shifts", input),
+      updateShift: (id: string, input: Partial<Pick<ShiftInput, "startAt" | "endAt" | "role" | "notes">>) =>
+        request<Shift>("PATCH", `/staffing/shifts/${e(id)}`, input),
+      deleteShift: (id: string) => request<{ ok: true }>("DELETE", `/staffing/shifts/${e(id)}`),
       requests: () => request<StaffingRequest[]>("GET", "/staffing/requests"),
       createRequest: (input: StaffingRequestInput) =>
         request<StaffingRequest>("POST", "/staffing/requests", input),
       /** Managers approve or decline a request. */
       setRequestStatus: (id: string, status: StaffingRequestStatus) =>
         request<StaffingRequest>("PATCH", `/staffing/requests/${e(id)}/status`, { status }),
+      deleteRequest: (id: string) => request<{ ok: true }>("DELETE", `/staffing/requests/${e(id)}`),
     },
 
     notifications: {
