@@ -174,3 +174,44 @@ export function nextBookingStatus(status: BookingStatus): BookingStatus | null {
 export function budgetUse(actualMinor: number, budgetMinor: number): number | null {
   return budgetMinor > 0 ? actualMinor / budgetMinor : null;
 }
+
+/** Decimal places a currency uses (JPY 0, GBP 2, …). */
+export function currencyDigits(currency: string): number {
+  try {
+    return new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2;
+  } catch {
+    return 2;
+  }
+}
+
+/** Quotes a CSV cell when it needs it. */
+function csvCell(v: string | null | undefined): string {
+  if (v === null || v === undefined) return "";
+  return /[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
+}
+
+/** Typed-in text: stops spreadsheets running it if it starts like a formula. */
+const text = (v: string | null | undefined) => (v && /^[=+\-@\t\r]/.test(v) ? `'${v}` : v);
+
+/**
+ * The ledger as CSV for a spreadsheet or an accountant. Costs are negative in
+ * the Net column so it sums to the balance. Dates are YYYY-MM-DD.
+ */
+export function entriesToCsv(entries: FinanceEntry[], currency: string): string {
+  const digits = currencyDigits(currency);
+  const amount = (minor: number) => (minor / 10 ** digits).toFixed(digits);
+  const header = ["Date", "Type", "Category", "Description", "Counterparty", "Event", `Amount (${currency})`, `Net (${currency})`, "Paid", "Paid on"];
+  const rows = entries.map((e) => [
+    e.date.slice(0, 10),
+    e.kind === "INCOME" ? "Income" : "Cost",
+    e.category,
+    text(e.description),
+    text(e.counterparty),
+    text(e.event?.name ?? null),
+    amount(e.amountMinor),
+    amount(e.kind === "INCOME" ? e.amountMinor : -e.amountMinor),
+    e.paid ? "Yes" : "No",
+    e.paidAt ? e.paidAt.slice(0, 10) : null,
+  ]);
+  return [header, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
+}
