@@ -9,7 +9,8 @@ export default defineConfig({
     seed: 'ts-node prisma/seed.ts',
   },
   datasource: {
-    // Optional for `prisma generate`; required for migrate/studio.
-    url: process.env.DATABASE_URL ?? '',
+    // Optional for `prisma generate`; required for migrate/studio. Migrations
+    // prefer a direct (unpooled) connection when the host provides one.
+    url: process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL ?? '',
   },
 });
