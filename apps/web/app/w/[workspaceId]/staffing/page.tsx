@@ -1,13 +1,13 @@
 "use client";
 
-import type { Event, RosterEntry, StaffingRequestStatus } from "@livepro/core";
+import type { Event, RosterEntry, Shift, StaffingRequestStatus } from "@livepro/core";
 import { Button, Input } from "@repo/ui";
 import { useState } from "react";
 import { Empty, ErrorNote, Field, Loading, PageHeader, Section, Select } from "@/components/page";
 import { useSearch } from "@/components/search-context";
 import { useCan, useWorkspace } from "@/components/workspace-context";
 import { useApi } from "@/lib/api";
-import { fmtDateTime, fmtTime, localInputToIso } from "@/lib/format";
+import { fmtDateTime, fmtTime, isoToLocalInput, localInputToIso } from "@/lib/format";
 import { useAsync } from "@/lib/use-async";
 
 export default function StaffingPage() {
@@ -17,6 +17,7 @@ export default function StaffingPage() {
   const isManager = useCan("MANAGER");
   const { query } = useSearch();
   const [error, setError] = useState<string>();
+  const [editing, setEditing] = useState<string>();
 
   const data = useAsync(async () => {
     const [roster, shifts, requests, events] = await Promise.all([
@@ -88,6 +89,15 @@ export default function StaffingPage() {
                         <Button className="h-8 px-3" variant="ghost" onClick={() => act(() => api.staffing.setRequestStatus(r.id, "REJECTED"))}>Decline</Button>
                       </>
                     )}
+                    {isLead && (
+                      <button
+                        className="text-xs text-red-600 hover:underline"
+                        aria-label={`Withdraw request for ${r.role}`}
+                        onClick={() => window.confirm(`Withdraw the request for ${r.quantity} × ${r.role}?`) && act(() => api.staffing.deleteRequest(r.id))}
+                      >
+                        Withdraw
+                      </button>
+                    )}
                   </span>
                 </li>
               ))}
@@ -100,16 +110,47 @@ export default function StaffingPage() {
         {isManager && openEvents.length > 0 && <ShiftForm roster={roster} events={openEvents} onSubmit={(i) => act(() => api.staffing.createShift(i))} />}
         {upcoming.length === 0 ? <Empty>No upcoming shifts.</Empty> : (
           <table className="w-full text-left text-sm">
-            <thead><tr className="opacity-60"><th className="py-1">When</th><th>Who</th><th>Role</th><th>Event</th></tr></thead>
+            <thead><tr className="opacity-60"><th className="py-1">When</th><th>Who</th><th>Role</th><th>Event</th><th><span className="sr-only">Actions</span></th></tr></thead>
             <tbody>
-              {upcoming.map((s) => (
-                <tr key={s.id} className="border-t border-[var(--lp-border)]">
-                  <td className="py-2">{fmtDateTime(s.startAt)}–{fmtTime(s.endAt)}</td>
-                  <td>{s.user?.name ?? s.user?.email ?? "–"}</td>
-                  <td>{s.role}</td>
-                  <td>{s.event?.name ?? "–"}</td>
-                </tr>
-              ))}
+              {upcoming.map((s) =>
+                editing === s.id ? (
+                  <tr key={s.id} className="border-t border-[var(--lp-border)]">
+                    <td colSpan={5} className="py-2">
+                      <ShiftEditor
+                        shift={s}
+                        onCancel={() => setEditing(undefined)}
+                        onSave={async (v) => {
+                          if (await act(() => api.staffing.updateShift(s.id, v))) setEditing(undefined);
+                        }}
+                      />
+                    </td>
+                  </tr>
+                ) : (
+                  <tr key={s.id} className="border-t border-[var(--lp-border)]">
+                    <td className="py-2">{fmtDateTime(s.startAt)}–{fmtTime(s.endAt)}</td>
+                    <td>{s.user?.name ?? s.user?.email ?? "–"}</td>
+                    <td>
+                      {s.role}
+                      {s.notes && <div className="text-xs opacity-60">{s.notes}</div>}
+                    </td>
+                    <td>{s.event?.name ?? "–"}</td>
+                    <td className="text-right">
+                      {isManager && s.event && (
+                        <span className="flex justify-end gap-3 text-xs">
+                          <button className="opacity-70 hover:underline hover:opacity-100" aria-label={`Edit ${s.role} shift`} onClick={() => setEditing(s.id)}>Edit</button>
+                          <button
+                            className="text-red-600 hover:underline"
+                            aria-label={`Delete ${s.role} shift`}
+                            onClick={() => window.confirm(`Delete this ${s.role} shift?`) && act(() => api.staffing.deleteShift(s.id))}
+                          >
+                            Delete
+                          </button>
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                ),
+              )}
             </tbody>
           </table>
         )}
@@ -187,6 +228,42 @@ function ShiftForm({ roster, events, onSubmit }: {
       <Field label="From"><Input type="datetime-local" value={f.startAt} onChange={(e) => setF({ ...f, startAt: e.target.value })} /></Field>
       <Field label="To"><Input type="datetime-local" value={f.endAt} onChange={(e) => setF({ ...f, endAt: e.target.value })} /></Field>
       <div className="flex items-end"><Button type="submit" variant="outline">Add shift</Button></div>
+    </form>
+  );
+}
+
+function ShiftEditor({ shift, onSave, onCancel }: {
+  shift: Shift;
+  onSave: (v: { startAt: string; endAt: string; role: string; notes: string | null }) => void;
+  onCancel: () => void;
+}) {
+  const [f, setF] = useState({
+    role: shift.role,
+    startAt: isoToLocalInput(shift.startAt),
+    endAt: isoToLocalInput(shift.endAt),
+    notes: shift.notes ?? "",
+  });
+  const [error, setError] = useState<string>();
+  return (
+    <form
+      className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5"
+      aria-label={`Edit ${shift.role} shift`}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!f.role.trim()) return setError("Give the shift a role.");
+        if (new Date(f.endAt) <= new Date(f.startAt)) return setError("The shift must end after it starts.");
+        onSave({ role: f.role.trim(), startAt: localInputToIso(f.startAt), endAt: localInputToIso(f.endAt), notes: f.notes.trim() || null });
+      }}
+    >
+      {error && <div className="sm:col-span-2 lg:col-span-5"><ErrorNote error={error} /></div>}
+      <Field label="Role"><Input value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })} autoFocus /></Field>
+      <Field label="From"><Input type="datetime-local" value={f.startAt} onChange={(e) => setF({ ...f, startAt: e.target.value })} /></Field>
+      <Field label="To"><Input type="datetime-local" value={f.endAt} onChange={(e) => setF({ ...f, endAt: e.target.value })} /></Field>
+      <Field label="Notes"><Input value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></Field>
+      <div className="flex items-end gap-2">
+        <Button type="submit">Save</Button>
+        <Button type="button" variant="ghost" onClick={onCancel}>Cancel</Button>
+      </div>
     </form>
   );
 }

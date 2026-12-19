@@ -131,22 +131,22 @@ export interface EventInput {
   type: EventType;
   startAt: string;
   endAt: string;
-  location?: string;
+  location?: string | null;
   workspaceId?: string;
 }
 export interface TaskInput {
   title: string;
-  description?: string;
+  description?: string | null;
   priority?: TaskPriority;
-  dueAt?: string;
-  stageId?: string;
+  dueAt?: string | null;
+  stageId?: string | null;
 }
 export interface ScheduleItemInput {
   title: string;
   kind: ScheduleKind;
   startAt: string;
   endAt: string;
-  stageId?: string;
+  stageId?: string | null;
   notes?: string;
   artist?: string;
 }
@@ -156,7 +156,7 @@ export interface ShiftInput {
   startAt: string;
   endAt: string;
   role: string;
-  notes?: string;
+  notes?: string | null;
 }
 export interface StaffingRequestInput {
   eventId: string;

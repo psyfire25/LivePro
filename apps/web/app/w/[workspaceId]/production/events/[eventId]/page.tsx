@@ -1,14 +1,15 @@
 "use client";
 
-import type { ScheduleKind, TaskPriority, TaskStatus } from "@livepro/core";
+import type { ScheduleItem, ScheduleKind, Stage, Task, TaskPriority, TaskStatus } from "@livepro/core";
 import { Button, Input } from "@repo/ui";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { Fragment, useState } from "react";
 import { Empty, ErrorNote, Field, Loading, PageHeader, Section, Select } from "@/components/page";
 import { useCan, useWorkspace } from "@/components/workspace-context";
 import { useApi } from "@/lib/api";
-import { differentDays, fmtDate, fmtDay, fmtRange, fmtTime, humanize, localInputToIso } from "@/lib/format";
+import { differentDays, fmtDate, fmtDay, fmtRange, fmtTime, humanize, isoToLocalInput, localInputToIso } from "@/lib/format";
+import { EventForm } from "@/modules/production/event-form";
 import { useAsync } from "@/lib/use-async";
 
 const STATUSES: TaskStatus[] = ["TODO", "IN_PROGRESS", "BLOCKED", "DONE"];
@@ -37,6 +38,10 @@ export default function EventPage() {
   const api = useApi();
   const isLead = useCan("LEAD");
   const isManager = useCan("MANAGER");
+  const isDirector = useCan("DIRECTOR");
+  const router = useRouter();
+  const [editingEvent, setEditingEvent] = useState(false);
+  const [editing, setEditing] = useState<string>();
   const ev = useAsync(() => api.events.get(eventId), [api, eventId]);
   const [error, setError] = useState<string>();
 
@@ -66,20 +71,60 @@ export default function EventPage() {
       <PageHeader
         title={e.name}
         subtitle={`${humanize(e.type)} · ${fmtRange(e.startAt, e.endAt)}${e.location ? ` · ${e.location}` : ""}`}
-        actions={<Link href={`/w/${ws.id}/production/events/${e.id}/gantt`}><Button variant="outline">Timeline</Button></Link>}
+        actions={
+          <>
+            <Link href={`/w/${ws.id}/production/events/${e.id}/gantt`}><Button variant="outline">Timeline</Button></Link>
+            {isManager && !editingEvent && <Button variant="outline" onClick={() => setEditingEvent(true)}>Edit</Button>}
+          </>
+        }
       />
       <ErrorNote error={error} />
+      {editingEvent && (
+        <EventForm
+          workspaceId={ws.id}
+          initial={e}
+          onCancel={() => setEditingEvent(false)}
+          onSaved={async () => {
+            setEditingEvent(false);
+            await ev.reload();
+          }}
+        />
+      )}
 
       <div className="grid gap-6 lg:grid-cols-3">
         <Section title="Stages">
           {e.stages.length === 0 ? <Empty>No stages yet.</Empty> : (
             <ul className="mb-3 space-y-2 text-sm">
-              {e.stages.map((s) => (
-                <li key={s.id}>
-                  <div className="font-medium">{s.name}</div>
-                  {s.notes && <div className="text-xs opacity-60">{s.notes}</div>}
-                </li>
-              ))}
+              {e.stages.map((s) =>
+                editing === s.id ? (
+                  <li key={s.id}>
+                    <StageEditor
+                      stage={s}
+                      onCancel={() => setEditing(undefined)}
+                      onSave={async (v) => {
+                        if (await act(() => api.stages.update(e.id, s.id, v))) setEditing(undefined);
+                      }}
+                    />
+                  </li>
+                ) : (
+                  <li key={s.id} className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="font-medium">{s.name}</div>
+                      {s.notes && <div className="text-xs opacity-60">{s.notes}</div>}
+                    </div>
+                    {isManager && (
+                      <RowActions
+                        name={s.name}
+                        onEdit={() => setEditing(s.id)}
+                        onDelete={() =>
+                          window.confirm(`Delete ${s.name}? Its tasks and sets stay on the event with no stage.`) &&
+                          act(() => api.stages.remove(e.id, s.id))
+                        }
+                      />
+                    )}
+                  </li>
+                ),
+              )}
             </ul>
           )}
           {isManager && <InlineAdd placeholder="Add a stage" onAdd={(name) => act(() => api.stages.create(e.id, name))} />}
@@ -90,7 +135,18 @@ export default function EventPage() {
             {isLead && <TaskForm stages={e.stages} onSubmit={(input) => act(() => api.tasks.create(e.id, input))} />}
             {tasks.length === 0 ? <Empty>No tasks yet.</Empty> : (
               <ul className="divide-y divide-[var(--lp-border)]">
-                {tasks.map((t) => (
+                {tasks.map((t) => editing === t.id ? (
+                  <li key={t.id} className="py-2">
+                    <TaskEditor
+                      task={t}
+                      stages={e.stages}
+                      onCancel={() => setEditing(undefined)}
+                      onSave={async (v) => {
+                        if (await act(() => api.tasks.update(e.id, t.id, v))) setEditing(undefined);
+                      }}
+                    />
+                  </li>
+                ) : (
                   <li key={t.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
                     <div className="min-w-0 flex-1">
                       <div className={t.status === "DONE" ? "line-through opacity-60" : "font-medium"}>{t.title}</div>
@@ -98,6 +154,7 @@ export default function EventPage() {
                         {humanize(t.priority)} priority{t.stageId ? ` · ${stageName(t.stageId)}` : ""}
                         {t.dueAt && t.status !== "DONE" ? ` · due ${fmtDate(t.dueAt)}` : ""}
                       </div>
+                      {t.description && <div className="mt-0.5 whitespace-pre-line text-xs opacity-80">{t.description}</div>}
                     </div>
                     <Select
                       aria-label={`Status of ${t.title}`}
@@ -107,6 +164,13 @@ export default function EventPage() {
                     >
                       {STATUSES.map((s) => <option key={s} value={s}>{humanize(s)}</option>)}
                     </Select>
+                    {isLead && (
+                      <RowActions
+                        name={t.title}
+                        onEdit={() => setEditing(t.id)}
+                        onDelete={() => window.confirm(`Delete "${t.title}"?`) && act(() => api.tasks.remove(e.id, t.id))}
+                      />
+                    )}
                   </li>
                 ))}
               </ul>
@@ -126,6 +190,22 @@ export default function EventPage() {
                   {multiDay && (i === 0 || differentDays(e.scheduleItems[i - 1]!.startAt, s.startAt)) && (
                     <tr><th colSpan={4} className="pt-4 pb-1 text-xs font-semibold uppercase tracking-wide opacity-60">{fmtDay(s.startAt)}</th></tr>
                   )}
+                  {editing === s.id ? (
+                    <tr className="border-t border-[var(--lp-border)]">
+                      <td colSpan={4} className="py-2">
+                        <ScheduleForm
+                          stages={e.stages}
+                          initial={s}
+                          onCancel={() => setEditing(undefined)}
+                          onSubmit={async (input) => {
+                            const ok = await act(() => api.schedule.update(e.id, s.id, input));
+                            if (ok) setEditing(undefined);
+                            return ok;
+                          }}
+                        />
+                      </td>
+                    </tr>
+                  ) : (
                   <tr className="border-t border-[var(--lp-border)]">
                     <td className="py-2 whitespace-nowrap">{fmtTime(s.startAt)}–{fmtTime(s.endAt)}</td>
                     <td>
@@ -140,19 +220,118 @@ export default function EventPage() {
                           <Link className="text-xs underline opacity-70" href={`/w/${ws.id}/talent`}>From Talent</Link>
                         )
                       ) : isManager && (
-                        <button className="text-xs text-red-600 hover:underline" onClick={() => act(() => api.schedule.remove(e.id, s.id))}>
-                          Remove
-                        </button>
+                        <RowActions
+                          name={s.title}
+                          onEdit={() => setEditing(s.id)}
+                          onDelete={() => window.confirm(`Remove "${s.title}" from the run of show?`) && act(() => api.schedule.remove(e.id, s.id))}
+                        />
                       )}
                     </td>
                   </tr>
+                  )}
                 </Fragment>
               ))}
             </tbody>
           </table>
         )}
       </Section>
+
+      {isDirector && (
+        <div className="text-right">
+          <button
+            className="text-sm text-red-600 hover:underline"
+            onClick={async () => {
+              if (!window.confirm(`Delete ${e.name}? Its stages, tasks, run of show, shifts, staffing requests, bookings and budget go too. Entries in Finance stay.`)) return;
+              try {
+                await api.events.remove(e.id);
+                router.push(`/w/${ws.id}/production`);
+              } catch (err) {
+                setError(err instanceof Error ? err.message : "Could not delete the event.");
+              }
+            }}
+          >
+            Delete event
+          </button>
+        </div>
+      )}
     </>
+  );
+}
+
+function RowActions({ name, onEdit, onDelete }: { name: string; onEdit: () => void; onDelete: () => void }) {
+  return (
+    <span className="flex shrink-0 gap-3 text-xs">
+      <button className="opacity-70 hover:underline hover:opacity-100" onClick={onEdit} aria-label={`Edit ${name}`}>Edit</button>
+      <button className="text-red-600 hover:underline" onClick={onDelete} aria-label={`Delete ${name}`}>Delete</button>
+    </span>
+  );
+}
+
+function StageEditor({ stage, onSave, onCancel }: { stage: Stage; onSave: (v: { name: string; notes: string | null }) => void; onCancel: () => void }) {
+  const [name, setName] = useState(stage.name);
+  const [notes, setNotes] = useState(stage.notes ?? "");
+  return (
+    <form
+      className="grid gap-2"
+      aria-label={`Edit ${stage.name}`}
+      onSubmit={(ev) => {
+        ev.preventDefault();
+        if (name.trim()) onSave({ name: name.trim(), notes: notes.trim() || null });
+      }}
+    >
+      <Field label="Name"><Input value={name} onChange={(x) => setName(x.target.value)} autoFocus /></Field>
+      <Field label="Notes"><Input value={notes} onChange={(x) => setNotes(x.target.value)} /></Field>
+      <div className="flex gap-2">
+        <Button type="submit" className="h-8">Save</Button>
+        <Button type="button" variant="ghost" className="h-8" onClick={onCancel}>Cancel</Button>
+      </div>
+    </form>
+  );
+}
+
+function TaskEditor({ task, stages, onSave, onCancel }: {
+  task: Task;
+  stages: StageOpt[];
+  onSave: (v: { title: string; description: string | null; priority: TaskPriority; stageId: string | null; dueAt: string | null }) => void;
+  onCancel: () => void;
+}) {
+  const [f, setF] = useState({
+    title: task.title,
+    description: task.description ?? "",
+    priority: task.priority,
+    stageId: task.stageId ?? "",
+    due: task.dueAt ? isoToLocalInput(task.dueAt).slice(0, 10) : "",
+  });
+  return (
+    <form
+      className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+      aria-label={`Edit ${task.title}`}
+      onSubmit={(ev) => {
+        ev.preventDefault();
+        if (!f.title.trim()) return;
+        onSave({
+          title: f.title.trim(),
+          description: f.description.trim() || null,
+          priority: f.priority,
+          stageId: f.stageId || null,
+          dueAt: f.due ? new Date(`${f.due}T17:00:00`).toISOString() : null,
+        });
+      }}
+    >
+      <div className="sm:col-span-2"><Field label="Task"><Input value={f.title} onChange={(x) => setF({ ...f, title: x.target.value })} autoFocus /></Field></div>
+      <Field label="Priority">
+        <Select value={f.priority} onChange={(x) => setF({ ...f, priority: x.target.value as TaskPriority })}>
+          {PRIORITIES.map((p) => <option key={p} value={p}>{humanize(p)}</option>)}
+        </Select>
+      </Field>
+      <Field label="Due"><Input type="date" value={f.due} onChange={(x) => setF({ ...f, due: x.target.value })} /></Field>
+      <div className="sm:col-span-2 lg:col-span-3"><Field label="Details"><Input value={f.description} onChange={(x) => setF({ ...f, description: x.target.value })} /></Field></div>
+      <Field label="Stage"><StageSelect stages={stages} value={f.stageId} onChange={(v) => setF({ ...f, stageId: v })} /></Field>
+      <div className="flex gap-2">
+        <Button type="submit">Save</Button>
+        <Button type="button" variant="ghost" onClick={onCancel}>Cancel</Button>
+      </div>
+    </form>
   );
 }
 
@@ -199,25 +378,43 @@ function TaskForm({ stages, onSubmit }: { stages: StageOpt[]; onSubmit: (i: { ti
   );
 }
 
-function ScheduleForm({ stages, onSubmit }: {
+function ScheduleForm({ stages, initial, onSubmit, onCancel }: {
   stages: StageOpt[];
-  onSubmit: (i: { title: string; kind: ScheduleKind; startAt: string; endAt: string; stageId?: string; artist?: string }) => Promise<boolean>;
+  initial?: ScheduleItem;
+  onSubmit: (i: { title: string; kind: ScheduleKind; startAt: string; endAt: string; stageId?: string | null; artist?: string }) => Promise<boolean>;
+  onCancel?: () => void;
 }) {
   const empty = { title: "", kind: "PERFORMANCE" as ScheduleKind, startAt: "", endAt: "", stageId: "", artist: "" };
-  const [f, setF] = useState(empty);
+  const [f, setF] = useState(
+    initial
+      ? {
+          title: initial.title,
+          kind: initial.kind,
+          startAt: isoToLocalInput(initial.startAt),
+          endAt: isoToLocalInput(initial.endAt),
+          stageId: initial.stageId ?? "",
+          artist: initial.artist ?? "",
+        }
+      : empty,
+  );
+  const [error, setError] = useState<string>();
   return (
     <form
       className="mb-4 grid gap-3 sm:grid-cols-3 lg:grid-cols-6"
       onSubmit={async (e) => {
         e.preventDefault();
-        if (!f.title || !f.startAt || !f.endAt) return;
+        setError(undefined);
+        if (!f.title || !f.startAt || !f.endAt) return setError("Give it a name, a start and an end.");
+        if (new Date(f.endAt) <= new Date(f.startAt)) return setError("It must end after it starts.");
         const ok = await onSubmit({
           title: f.title, kind: f.kind, startAt: localInputToIso(f.startAt), endAt: localInputToIso(f.endAt),
-          stageId: f.stageId || undefined, artist: f.artist || undefined,
+          stageId: f.stageId || (initial ? null : undefined), artist: f.artist || undefined,
         });
-        if (ok) setF(empty);
+        if (ok && !initial) setF(empty);
       }}
+      aria-label={initial ? `Edit ${initial.title}` : "Add to the run of show"}
     >
+      {error && <div className="sm:col-span-3 lg:col-span-6"><ErrorNote error={error} /></div>}
       <Field label="What"><Input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field>
       <Field label="Kind">
         <Select value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value as ScheduleKind })}>
@@ -227,7 +424,10 @@ function ScheduleForm({ stages, onSubmit }: {
       <Field label="From"><Input type="datetime-local" value={f.startAt} onChange={(e) => setF({ ...f, startAt: e.target.value })} /></Field>
       <Field label="To"><Input type="datetime-local" value={f.endAt} onChange={(e) => setF({ ...f, endAt: e.target.value })} /></Field>
       <Field label="Stage"><StageSelect stages={stages} value={f.stageId} onChange={(v) => setF({ ...f, stageId: v })} /></Field>
-      <div className="flex items-end"><Button type="submit" variant="outline">Add to schedule</Button></div>
+      <div className="flex items-end gap-2">
+        <Button type="submit" variant="outline">{initial ? "Save" : "Add to schedule"}</Button>
+        {onCancel && <Button type="button" variant="ghost" onClick={onCancel}>Cancel</Button>}
+      </div>
     </form>
   );
 }

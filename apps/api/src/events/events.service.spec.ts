@@ -60,7 +60,7 @@ describe('EventsService', () => {
         name: 'New Event',
         type: 'CONCERT' as any,
         startAt: new Date().toISOString(),
-        endAt: new Date().toISOString(),
+        endAt: new Date(Date.now() + 2 * 3600_000).toISOString(),
         workspaceId: 'ws1',
       };
       const result = { id: '1', ...dto };

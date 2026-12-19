@@ -41,7 +41,7 @@ export default function ProductionPage() {
         <EventForm
           workspaceId={ws.id}
           onCancel={() => setCreating(false)}
-          onCreated={async () => {
+          onSaved={async () => {
             setCreating(false);
             await events.reload();
           }}

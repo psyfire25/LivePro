@@ -1,13 +1,21 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsDateString, IsEnum, IsOptional, IsString } from 'class-validator';
+import { ApiProperty, PartialType } from '@nestjs/swagger';
+import {
+  IsDateString,
+  IsEnum,
+  IsOptional,
+  IsString,
+  Length,
+  MaxLength,
+} from 'class-validator';
 import { TaskPriorityEntity } from '../../events/entities/event.entity';
 
 export class CreateTaskDto {
-  @ApiProperty() @IsString() title!: string;
+  @ApiProperty() @IsString() @Length(1, 200) title!: string;
   @ApiProperty({ required: false })
   @IsOptional()
   @IsString()
-  description?: string;
+  @MaxLength(4000)
+  description?: string | null;
   @ApiProperty({ enum: TaskPriorityEntity, required: false })
   @IsOptional()
   @IsEnum(TaskPriorityEntity)
@@ -15,6 +23,11 @@ export class CreateTaskDto {
   @ApiProperty({ required: false })
   @IsOptional()
   @IsDateString()
-  dueAt?: string;
-  @ApiProperty({ required: false }) @IsOptional() @IsString() stageId?: string;
+  dueAt?: string | null;
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  stageId?: string | null;
 }
+
+export class UpdateTaskDto extends PartialType(CreateTaskDto) {}

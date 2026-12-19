@@ -1,25 +1,34 @@
 "use client";
 
-import type { EventType } from "@livepro/core";
+import type { Event, EventType } from "@livepro/core";
 import { Button, Input } from "@repo/ui";
 import { useState } from "react";
 import { ErrorNote, Field, Select } from "@/components/page";
 import { useApi } from "@/lib/api";
-import { humanize, localInputToIso } from "@/lib/format";
+import { humanize, isoToLocalInput, localInputToIso } from "@/lib/format";
 
 const TYPES: EventType[] = ["CLUB_NIGHT", "CONCERT", "FESTIVAL", "CONFERENCE", "PRIVATE"];
 
+/** Creates an event, or edits `initial` when given. */
 export function EventForm({
   workspaceId,
-  onCreated,
+  initial,
+  onSaved,
   onCancel,
 }: {
   workspaceId: string;
-  onCreated: () => void | Promise<void>;
+  initial?: Event;
+  onSaved: () => void | Promise<void>;
   onCancel: () => void;
 }) {
   const api = useApi();
-  const [form, setForm] = useState({ name: "", type: "CLUB_NIGHT" as EventType, startAt: "", endAt: "", location: "" });
+  const [form, setForm] = useState({
+    name: initial?.name ?? "",
+    type: initial?.type ?? ("CLUB_NIGHT" as EventType),
+    startAt: initial ? isoToLocalInput(initial.startAt) : "",
+    endAt: initial ? isoToLocalInput(initial.endAt) : "",
+    location: initial?.location ?? "",
+  });
   const [error, setError] = useState<string>();
   const [saving, setSaving] = useState(false);
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
@@ -31,24 +40,25 @@ export function EventForm({
     setSaving(true);
     setError(undefined);
     try {
-      await api.events.create({
-        workspaceId,
-        name: form.name,
+      const fields = {
+        name: form.name.trim(),
         type: form.type,
         startAt: localInputToIso(form.startAt),
         endAt: localInputToIso(form.endAt),
-        location: form.location || undefined,
-      });
-      await onCreated();
+        location: form.location.trim() || null,
+      };
+      if (initial) await api.events.update(initial.id, fields);
+      else await api.events.create({ ...fields, workspaceId });
+      await onSaved();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not create the event.");
+      setError(err instanceof Error ? err.message : "Could not save the event.");
     } finally {
       setSaving(false);
     }
   }
 
   return (
-    <form onSubmit={submit} className="lp-card mb-6 grid gap-4 sm:grid-cols-2">
+    <form onSubmit={submit} aria-label={initial ? "Edit event" : "New event"} className="lp-card mb-6 grid gap-4 sm:grid-cols-2">
       <div className="sm:col-span-2">
         <ErrorNote error={error} />
       </div>
@@ -74,7 +84,7 @@ export function EventForm({
         <Input value={form.location} onChange={set("location")} />
       </Field>
       <div className="flex items-end gap-2">
-        <Button type="submit" disabled={saving}>{saving ? "Creating…" : "Create event"}</Button>
+        <Button type="submit" disabled={saving}>{saving ? "Saving…" : initial ? "Save" : "Create event"}</Button>
         <Button type="button" variant="ghost" onClick={onCancel}>Cancel</Button>
       </div>
     </form>

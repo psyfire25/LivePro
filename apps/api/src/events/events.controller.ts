@@ -1,4 +1,13 @@
-import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
 import {
   ApiCreatedResponse,
   ApiOkResponse,
@@ -6,7 +15,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { EventsService } from './events.service';
-import { CreateEventDto } from './dto/create-event.dto';
+import { CreateEventDto, UpdateEventDto } from './dto/create-event.dto';
 import { EventDetailEntity, EventEntity } from './entities/event.entity';
 import { AccessService } from '../auth/access.service';
 import { CurrentUser, type AuthUser } from '../auth/current-user.decorator';
@@ -47,5 +56,23 @@ export class EventsController {
       dto.workspaceId ?? (await this.access.defaultWorkspaceId(user.id));
     await this.access.assertWorkspace(user.id, workspaceId, 'MANAGER');
     return this.svc.create({ ...dto, workspaceId });
+  }
+
+  @Patch(':id')
+  @ApiOkResponse({ type: EventEntity })
+  async update(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body() dto: UpdateEventDto,
+  ) {
+    await this.access.assertEvent(user.id, id, 'MANAGER');
+    return this.svc.update(id, dto);
+  }
+
+  /** Directors only: it takes everything planned for the event with it. */
+  @Delete(':id')
+  async remove(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    await this.access.assertEvent(user.id, id, 'DIRECTOR');
+    return this.svc.remove(id);
   }
 }
