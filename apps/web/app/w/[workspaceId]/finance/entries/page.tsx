@@ -105,7 +105,7 @@ function Ledger() {
       ) : rows.length === 0 ? (
         <Empty>{q || kind || eventId || unpaid ? "Nothing matches." : "No entries yet."}</Empty>
       ) : (
-        <div className="overflow-x-auto rounded-md border border-[var(--lp-border)]">
+        <div className="relative overflow-x-auto rounded-md border border-[var(--lp-border)]">
           <table className="w-full text-left text-sm">
             <thead className="bg-[var(--lp-nav-hover)]">
               <tr>

@@ -32,6 +32,25 @@ export interface ArtistDetail extends Artist {
 
 export type ArtistInput = Partial<Omit<Artist, "id" | "workspaceId" | "createdAt" | "updatedAt">> & { name: string };
 
+/** A contract document on a booking. Files are private: ask for a link to open one. */
+export interface ContractFile {
+  id: string;
+  name: string;
+  size: number;
+  contentType: string;
+  uploadedAt: string;
+}
+
+/** Where to send a new contract file, straight to storage. */
+export interface ContractUpload {
+  id: string;
+  url: string;
+  headers: Record<string, string>;
+}
+
+export const CONTRACT_FILE_ACCEPT = ".pdf,.doc,.docx,.png,.jpg,.jpeg,.heic";
+export const CONTRACT_FILE_MAX_BYTES = 20 * 1024 * 1024;
+
 export interface Booking {
   id: string;
   workspaceId: string;
@@ -51,6 +70,8 @@ export interface Booking {
   scheduleItem: { id: string } | null;
   /** The fee in Finance, once confirmed. */
   financeEntry: { id: string; paid: boolean } | null;
+  /** Contract documents; null below Manager. */
+  contractFiles: ContractFile[] | null;
   createdAt: string;
   updatedAt: string;
 }

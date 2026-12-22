@@ -554,12 +554,33 @@ model Booking {
   notes        String?
   scheduleItem ScheduleItem?
   financeEntry FinanceEntry?
+  contractFiles ContractFile[]
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
 
   @@index([workspaceId])
   @@index([eventId])
   @@index([artistId])
+}
+
+/// A contract document. The file itself is in private storage at `pathname`.
+/// Deliberately not cascaded: when a booking goes (however it goes), the row
+/// stays with a null booking until its stored file has been deleted too.
+model ContractFile {
+  id           String    @id @default(cuid())
+  workspaceId  String
+  bookingId    String?
+  booking      Booking?  @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+  name         String
+  contentType  String
+  size         Int
+  pathname     String    @unique
+  uploadedById String?
+  /// Null until the upload has been confirmed.
+  uploadedAt   DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([bookingId])
 }
 
 // ─── Finance: money in and out, and budgets per event ───────────────────────

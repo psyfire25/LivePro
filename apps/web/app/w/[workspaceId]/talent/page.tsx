@@ -12,6 +12,7 @@ import { useApi } from "@/lib/api";
 import { differentDays, fmtDate, fmtDay, fmtTime } from "@/lib/format";
 import { useMoney } from "@/lib/money";
 import { useAsync } from "@/lib/use-async";
+import { ContractFiles } from "@/modules/talent/contract-files";
 import { BookingBadge, BookingForm, CONTRACT_LABEL, NEXT_ACTION, setTime, useTalent } from "@/modules/talent/shared";
 
 export default function LineupPage() {
@@ -24,6 +25,7 @@ export default function LineupPage() {
   const [showPast, setShowPast] = useState(false);
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<string>();
+  const [filesFor, setFilesFor] = useState<string>();
   const [error, setError] = useState<string>();
 
   const bookings = useAsync(() => t.bookings(), [t]);
@@ -104,7 +106,7 @@ export default function LineupPage() {
               )}
               <span className="text-sm font-normal opacity-60">{fmtDate(event.startAt)}</span>
             </h2>
-            <div className="overflow-x-auto rounded-md border border-[var(--lp-border)]">
+            <div className="@container relative overflow-x-auto rounded-md border border-[var(--lp-border)]">
               <table className="w-full text-left text-sm">
                 <thead className="bg-[var(--lp-nav-hover)]">
                   <tr>
@@ -130,7 +132,19 @@ export default function LineupPage() {
                         </td>
                         <td className="p-2">{b.stage?.name ?? "–"}</td>
                         <td className="p-2"><BookingBadge status={b.status} /></td>
-                        {isManager && <td className="p-2">{CONTRACT_LABEL[b.contract]}</td>}
+                        {isManager && (
+                          <td className="p-2">
+                            {CONTRACT_LABEL[b.contract]}
+                            <button
+                              className="block text-xs underline opacity-70 hover:opacity-100"
+                              aria-expanded={filesFor === b.id}
+                              aria-label={`Contract files for ${b.artist.name}`}
+                              onClick={() => setFilesFor(filesFor === b.id ? undefined : b.id)}
+                            >
+                              {b.contractFiles?.length ? `${b.contractFiles.length} file${b.contractFiles.length > 1 ? "s" : ""}` : "Add file"}
+                            </button>
+                          </td>
+                        )}
                         {isManager && (
                           <td className="p-2 text-right tabular-nums">
                             {b.feeMinor != null ? money(b.feeMinor) : "–"}
@@ -151,30 +165,37 @@ export default function LineupPage() {
                           </td>
                         )}
                       </tr>
+                      {filesFor === b.id && (
+                        <tr>
+                          <td colSpan={7} className="p-2"><div className="sticky left-2 w-[calc(100cqw-1rem)]"><ContractFiles booking={b} onChange={bookings.reload} /></div></td>
+                        </tr>
+                      )}
                       {editing === b.id && (
                         <tr>
                           <td colSpan={7} className="p-2">
-                            <BookingForm
-                              events={[]}
-                              artists={[]}
-                              initial={b}
-                              onCancel={() => setEditing(undefined)}
-                              onSave={async (v) => {
-                                const ok = await act(() =>
-                                  t.updateBooking(b.id, {
-                                    stageId: v.stageId,
-                                    status: v.status,
-                                    setStart: v.setStart,
-                                    setEnd: v.setEnd,
-                                    feeMinor: v.feeMinor,
-                                    contract: v.contract,
-                                    notes: v.notes,
-                                  }),
-                                );
-                                if (ok) setEditing(undefined);
-                                return ok;
-                              }}
-                            />
+                            <div className="sticky left-2 w-[calc(100cqw-1rem)]">
+                              <BookingForm
+                                events={[]}
+                                artists={[]}
+                                initial={b}
+                                onCancel={() => setEditing(undefined)}
+                                onSave={async (v) => {
+                                  const ok = await act(() =>
+                                    t.updateBooking(b.id, {
+                                      stageId: v.stageId,
+                                      status: v.status,
+                                      setStart: v.setStart,
+                                      setEnd: v.setEnd,
+                                      feeMinor: v.feeMinor,
+                                      contract: v.contract,
+                                      notes: v.notes,
+                                    }),
+                                  );
+                                  if (ok) setEditing(undefined);
+                                  return ok;
+                                }}
+                              />
+                            </div>
                           </td>
                         </tr>
                       )}

@@ -4,6 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
+import { FileCleanupService } from '../files/file-cleanup.service';
 import { Prisma } from '../generated/prisma/client';
 import {
   CreateArtistDto,
@@ -18,6 +19,17 @@ const bookingInclude = {
   stage: { select: { id: true, name: true } },
   scheduleItem: { select: { id: true } },
   financeEntry: { select: { id: true, paid: true } },
+  contractFiles: {
+    where: { uploadedAt: { not: null } },
+    orderBy: { createdAt: 'asc' },
+    select: {
+      id: true,
+      name: true,
+      size: true,
+      contentType: true,
+      uploadedAt: true,
+    },
+  },
 } as const;
 
 type BookingRow = Prisma.BookingGetPayload<{ include: typeof bookingInclude }>;
@@ -29,7 +41,10 @@ type Tx = Prisma.TransactionClient;
  */
 @Injectable()
 export class TalentService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly cleanup: FileCleanupService,
+  ) {}
 
   // ─── Artists ────────────────────────────────────────────────────────────
 
@@ -96,6 +111,7 @@ export class TalentService {
       });
       await tx.artist.delete({ where: { id } });
     });
+    await this.cleanup.sweep();
     return { ok: true };
   }
 
@@ -182,6 +198,7 @@ export class TalentService {
       });
       await tx.booking.delete({ where: { id } });
     });
+    await this.cleanup.sweep();
     return { ok: true };
   }
 

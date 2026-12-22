@@ -3,12 +3,16 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { FileCleanupService } from '../files/file-cleanup.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateEventDto, UpdateEventDto } from './dto/create-event.dto';
 
 @Injectable()
 export class EventsService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private cleanup: FileCleanupService,
+  ) {}
 
   list(workspaceIds: string[]) {
     return this.prisma.event.findMany({
@@ -76,6 +80,7 @@ export class EventsService {
       this.prisma.shift.deleteMany({ where: { eventId: id } }),
       this.prisma.event.delete({ where: { id } }),
     ]);
+    await this.cleanup.sweep();
     return { ok: true };
   }
 }

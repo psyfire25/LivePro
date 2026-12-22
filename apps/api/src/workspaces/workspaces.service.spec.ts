@@ -1,5 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { WorkspacesService } from './workspaces.service';
+import { FileCleanupService } from '../files/file-cleanup.service';
 import { PrismaService } from '../../prisma/prisma.service';
 
 describe('WorkspacesService', () => {
@@ -22,6 +23,7 @@ describe('WorkspacesService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         WorkspacesService,
+        { provide: FileCleanupService, useValue: { sweep: jest.fn() } },
         {
           provide: PrismaService,
           useValue: mockPrismaService,

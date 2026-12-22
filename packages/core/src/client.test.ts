@@ -25,6 +25,36 @@ describe("createApiClient", () => {
     expect((init.headers as Record<string, string>).Authorization).toBeUndefined();
   });
 
+  it("uploads a contract straight to storage, without our token", async () => {
+    const replies = [
+      { id: "f1", url: "https://blob/put", headers: { "x-content-type": "application/pdf" } },
+      {},
+      { id: "f1", name: "a.pdf" },
+    ];
+    const f = vi.fn(async () => new Response(JSON.stringify(replies.shift()), { status: 200 }));
+    const api = createApiClient({ baseUrl: "http://api", getToken: async () => "tok", fetch: f });
+    const file = Object.assign(new Blob(["hello"]), { name: "a.pdf" });
+    expect(await api.talent("w").uploadContract("b1", file)).toMatchObject({ id: "f1" });
+    const calls = f.mock.calls as unknown as [string, RequestInit][];
+    expect(calls.map(([url]) => url)).toEqual([
+      "http://api/workspaces/w/talent/bookings/b1/files",
+      "https://blob/put",
+      "http://api/workspaces/w/talent/files/f1/complete",
+    ]);
+    expect(calls[1]![1].headers).toEqual({ "x-content-type": "application/pdf" });
+  });
+
+  it("does not confirm a contract that storage refused", async () => {
+    const f = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ id: "f1", url: "https://blob/put", headers: {} })))
+      .mockResolvedValueOnce(new Response("", { status: 403 }));
+    const api = createApiClient({ baseUrl: "http://api", getToken: async () => "tok", fetch: f });
+    const file = Object.assign(new Blob(["hello"]), { name: "a.pdf" });
+    await expect(api.talent("w").uploadContract("b1", file)).rejects.toThrow("could not be stored");
+    expect(f).toHaveBeenCalledTimes(2);
+  });
+
   it("sends JSON bodies", async () => {
     const f = fakeFetch(201, { id: "e1" });
     const api = createApiClient({ baseUrl: "http://api", getToken: async () => "t", fetch: f });
