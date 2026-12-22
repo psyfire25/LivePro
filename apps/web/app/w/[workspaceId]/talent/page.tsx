@@ -106,7 +106,7 @@ export default function LineupPage() {
               )}
               <span className="text-sm font-normal opacity-60">{fmtDate(event.startAt)}</span>
             </h2>
-            <div className="overflow-x-auto rounded-md border border-[var(--lp-border)]">
+            <div className="@container relative overflow-x-auto rounded-md border border-[var(--lp-border)]">
               <table className="w-full text-left text-sm">
                 <thead className="bg-[var(--lp-nav-hover)]">
                   <tr>
@@ -167,33 +167,35 @@ export default function LineupPage() {
                       </tr>
                       {filesFor === b.id && (
                         <tr>
-                          <td colSpan={7} className="p-2"><ContractFiles booking={b} onChange={bookings.reload} /></td>
+                          <td colSpan={7} className="p-2"><div className="sticky left-2 w-[calc(100cqw-1rem)]"><ContractFiles booking={b} onChange={bookings.reload} /></div></td>
                         </tr>
                       )}
                       {editing === b.id && (
                         <tr>
                           <td colSpan={7} className="p-2">
-                            <BookingForm
-                              events={[]}
-                              artists={[]}
-                              initial={b}
-                              onCancel={() => setEditing(undefined)}
-                              onSave={async (v) => {
-                                const ok = await act(() =>
-                                  t.updateBooking(b.id, {
-                                    stageId: v.stageId,
-                                    status: v.status,
-                                    setStart: v.setStart,
-                                    setEnd: v.setEnd,
-                                    feeMinor: v.feeMinor,
-                                    contract: v.contract,
-                                    notes: v.notes,
-                                  }),
-                                );
-                                if (ok) setEditing(undefined);
-                                return ok;
-                              }}
-                            />
+                            <div className="sticky left-2 w-[calc(100cqw-1rem)]">
+                              <BookingForm
+                                events={[]}
+                                artists={[]}
+                                initial={b}
+                                onCancel={() => setEditing(undefined)}
+                                onSave={async (v) => {
+                                  const ok = await act(() =>
+                                    t.updateBooking(b.id, {
+                                      stageId: v.stageId,
+                                      status: v.status,
+                                      setStart: v.setStart,
+                                      setEnd: v.setEnd,
+                                      feeMinor: v.feeMinor,
+                                      contract: v.contract,
+                                      notes: v.notes,
+                                    }),
+                                  );
+                                  if (ok) setEditing(undefined);
+                                  return ok;
+                                }}
+                              />
+                            </div>
                           </td>
                         </tr>
                       )}
