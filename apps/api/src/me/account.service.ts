@@ -4,6 +4,7 @@ import {
   Injectable,
   Logger,
 } from '@nestjs/common';
+import { FileCleanupService } from '../files/file-cleanup.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { TokenVerifierService } from '../auth/token-verifier.service';
 
@@ -21,6 +22,7 @@ export class AccountService {
   constructor(
     private prisma: PrismaService,
     private identity: TokenVerifierService,
+    private cleanup: FileCleanupService,
   ) {}
 
   async plan(userId: string): Promise<DeletionPlan> {
@@ -79,8 +81,13 @@ export class AccountService {
         where: { createdById: userId },
         data: { createdById: null },
       }),
+      this.prisma.contractFile.updateMany({
+        where: { uploadedById: userId },
+        data: { uploadedById: null },
+      }),
       this.prisma.user.deleteMany({ where: { id: userId } }),
     ]);
+    await this.cleanup.sweep();
     try {
       await this.identity.deleteIdentity(userId);
     } catch (e) {

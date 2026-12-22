@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { FileCleanupService } from '../files/file-cleanup.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { ModuleName, WorkspaceRole } from '../generated/prisma/client';
 
@@ -44,7 +45,10 @@ const toSummary = (m: MemberRow): WorkspaceSummary => ({
 
 @Injectable()
 export class WorkspacesService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private cleanup: FileCleanupService,
+  ) {}
 
   getMembership(workspaceId: string, userId: string) {
     return this.prisma.workspaceMember.findUnique({
@@ -145,5 +149,6 @@ export class WorkspacesService {
       this.prisma.shift.deleteMany({ where: { event: { workspaceId } } }),
       this.prisma.workspace.delete({ where: { id: workspaceId } }),
     ]);
+    await this.cleanup.sweep();
   }
 }

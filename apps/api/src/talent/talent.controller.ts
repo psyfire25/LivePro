@@ -15,9 +15,11 @@ import { WorkspaceRole } from '../generated/prisma/client';
 import {
   CreateArtistDto,
   CreateBookingDto,
+  CreateContractFileDto,
   UpdateArtistDto,
   UpdateBookingDto,
 } from './dto';
+import { ContractFilesService } from './contract-files.service';
 import { TalentService } from './talent.service';
 
 const RANK: Record<WorkspaceRole, number> = {
@@ -43,6 +45,7 @@ export function redact<T extends Record<string, unknown>>(
     'email',
     'phone',
     'financeEntry',
+    'contractFiles',
   ]) {
     if (k in out) out[k] = null;
   }
@@ -64,6 +67,7 @@ export class TalentController {
   constructor(
     private readonly access: AccessService,
     private readonly talent: TalentService,
+    private readonly files: ContractFilesService,
   ) {}
 
   private can(u: AuthUser, w: string, min: WorkspaceRole = 'STAFF') {
@@ -165,5 +169,50 @@ export class TalentController {
   ) {
     await this.can(u, w, 'MANAGER');
     return this.talent.deleteBooking(w, id);
+  }
+
+  // ─── Contract files (Manager+) ──────────────────────────────────────────
+
+  /** Reserves a file and says where to send it. Finish with `:fileId/complete`. */
+  @Post('bookings/:id/files')
+  async startUpload(
+    @CurrentUser() u: AuthUser,
+    @Param('workspaceId') w: string,
+    @Param('id') id: string,
+    @Body() dto: CreateContractFileDto,
+  ) {
+    await this.can(u, w, 'MANAGER');
+    return this.files.start(w, id, u.id, dto);
+  }
+
+  @Post('files/:fileId/complete')
+  async completeUpload(
+    @CurrentUser() u: AuthUser,
+    @Param('workspaceId') w: string,
+    @Param('fileId') fileId: string,
+  ) {
+    await this.can(u, w, 'MANAGER');
+    return this.files.complete(w, fileId);
+  }
+
+  /** A private link to the file that stops working after a few minutes. */
+  @Get('files/:fileId/link')
+  async fileLink(
+    @CurrentUser() u: AuthUser,
+    @Param('workspaceId') w: string,
+    @Param('fileId') fileId: string,
+  ) {
+    await this.can(u, w, 'MANAGER');
+    return this.files.link(w, fileId);
+  }
+
+  @Delete('files/:fileId')
+  async deleteFile(
+    @CurrentUser() u: AuthUser,
+    @Param('workspaceId') w: string,
+    @Param('fileId') fileId: string,
+  ) {
+    await this.can(u, w, 'MANAGER');
+    return this.files.remove(w, fileId);
   }
 }

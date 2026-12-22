@@ -21,6 +21,8 @@ import type {
   BudgetLine,
   Booking,
   BookingInput,
+  ContractFile,
+  ContractUpload,
   EntryKind,
   EventFinance,
   FinanceEntry,
@@ -285,6 +287,19 @@ export function createApiClient({ baseUrl, getToken, fetch: f = fetch }: ApiClie
         updateBooking: (id: string, input: Partial<Omit<BookingInput, "artistId" | "eventId">>) =>
           request<Booking>("PATCH", `${b}/bookings/${e(id)}`, input),
         deleteBooking: (id: string) => request<{ ok: true }>("DELETE", `${b}/bookings/${e(id)}`),
+
+        /** Sends a contract file straight to storage, then confirms it. */
+        uploadContract: async (bookingId: string, file: Blob & { name: string }) => {
+          const up = await request<ContractUpload>("POST", `${b}/bookings/${e(bookingId)}/files`, {
+            name: file.name,
+            size: file.size,
+          });
+          const res = await f(up.url, { method: "PUT", headers: up.headers, body: file });
+          if (!res.ok) throw new ApiError(res.status, "The file could not be stored. Please try again.");
+          return request<ContractFile>("POST", `${b}/files/${e(up.id)}/complete`);
+        },
+        contractLink: (fileId: string) => request<{ url: string }>("GET", `${b}/files/${e(fileId)}/link`),
+        deleteContract: (fileId: string) => request<{ ok: true }>("DELETE", `${b}/files/${e(fileId)}`),
       };
     },
 

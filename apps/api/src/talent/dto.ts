@@ -79,3 +79,16 @@ export class CreateBookingDto {
 
 /** The artist and event of a booking are fixed; make a new booking to change them. */
 export class UpdateBookingDto extends PartialType(CreateBookingDto) {}
+
+export class CreateContractFileDto {
+  @ApiProperty({ example: 'Contract.pdf' })
+  @IsString()
+  @Length(1, 200)
+  name!: string;
+
+  @ApiProperty({ description: 'Bytes; up to 20 MB' })
+  @IsInt()
+  @Min(1, { message: 'That file is empty' })
+  @Max(20 * 1024 * 1024, { message: 'Files can be up to 20 MB' })
+  size!: number;
+}
